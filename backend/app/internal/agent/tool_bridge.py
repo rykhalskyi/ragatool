@@ -10,12 +10,11 @@ from app.internal.tools import register_tools
 MAX_TOOL_RESULT_CHARS = 24_000
 MAX_TOOL_PREVIEW_CHARS = 600
 
-# The built-in agent only gets read-only tools. Mutating tools and
-# `call_extension` are intentionally excluded so that untrusted document text
-# cannot trick the model into deleting data or invoking extensions.
+# The built-in agent only gets read-only tools. Mutating tools are
+# intentionally excluded so that untrusted document text cannot trick the
+# model into deleting data.
 READ_ONLY_TOOLS = {
     "collection_list",
-    "extension_list",
     "get_chunks_by_id",
     "get_single_summary",
     "get_summaries",

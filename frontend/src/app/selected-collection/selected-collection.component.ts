@@ -18,7 +18,6 @@ import { LogsViewComponent } from '../logs-view/logs-view';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { File, FilesService } from '../client';
 import { Subscription } from 'rxjs';
-import { ExtensionToolDetailsComponent } from './extension-tool-details/extension-tool-details.component'; // Import the new component
 import { CurrentCollectionService } from '../agent-pane/current-collection.service';
 
 
@@ -39,8 +38,7 @@ export interface ExtendedCollection extends Collection {
     MatIconModule,
     MatDialogModule,
     SelectedCollectionImportComponent,
-    LogsViewComponent,
-    ExtensionToolDetailsComponent // Add this
+    LogsViewComponent
   ],
   templateUrl: './selected-collection.component.html',
   styleUrl: './selected-collection.component.scss'
@@ -53,8 +51,8 @@ export class SelectedCollectionComponent implements OnInit, OnDestroy {
   isEnabled: boolean = false;
   isEditingDescription = false;
   editedDescription = '';
-  activeType: 'collection' | 'extension-tool' | null = null; // <-- Add this
-  selectedId: string | null = null; // To hold either collectionId or toolId
+  activeType: 'collection' | null = null;
+  selectedId: string | null = null;
   private refreshSubscription: Subscription | undefined;
 
   constructor(
@@ -69,7 +67,6 @@ export class SelectedCollectionComponent implements OnInit, OnDestroy {
     this.route.paramMap.pipe(untilDestroyed(this))
       .subscribe(params => {
         const collectionId = params.get('collectionId');
-        const toolId = params.get('toolId');
 
         if (collectionId) {
           this.activeType = 'collection';
@@ -79,14 +76,6 @@ export class SelectedCollectionComponent implements OnInit, OnDestroy {
             .then(res => this.collectionDetails.set(res));
           FilesService.readFilesFilesCollectionIdGet(collectionId)
             .then(res => this.collectionFiles.set(res));
-        } else if (toolId) {
-          this.activeType = 'extension-tool';
-          this.selectedId = toolId;
-          // No specific fetch for extension tool details here; ExtensionToolDetailsComponent will handle its @Input
-          this.collection = undefined; // Clear collection data if navigating to extension tool
-          this.collectionDetails.set(null);
-          this.collectionFiles.set(null);
-          this.currentCollectionService.clear();
         } else {
           this.activeType = null;
           this.selectedId = null;

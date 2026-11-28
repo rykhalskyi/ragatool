@@ -1,7 +1,15 @@
 import pytest
 
+import app.database as database
 from app.internal.auth import require_user
 from app.main import app
+
+
+@pytest.fixture(autouse=True)
+def isolated_database(tmp_path, monkeypatch):
+    """Give each test its own schema so module-level clients work on a clean checkout."""
+    monkeypatch.setattr(database, "DATABASE_URL", str(tmp_path / "test.db"))
+    database.create_tables()
 
 
 @pytest.fixture(autouse=True)
