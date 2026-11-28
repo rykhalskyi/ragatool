@@ -1,8 +1,19 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 .logs-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
   padding: var(--s5);
 }
 
 .logs-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -13,7 +24,9 @@
 .logs-count { font-size: var(--t-label); }
 
 .log-container {
-  max-height: 360px;
+  flex: 1 1 auto;
+  min-height: 240px;
+  max-height: none;
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -70,4 +83,8 @@
 
 @media (max-width: 640px) {
   .log-item { flex-wrap: wrap; }
+  .log-container {
+    min-height: 0;
+    max-height: 70vh;
+  }
 }

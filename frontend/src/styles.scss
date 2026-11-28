@@ -113,10 +113,10 @@
   --mat-sys-label-small-font: var(--font-text);
 
   /* button / control shapes and heights */
-  --mdc-filled-button-container-shape: var(--r-btn);
-  --mdc-protected-button-container-shape: var(--r-btn);
-  --mdc-outlined-button-container-shape: var(--r-btn);
-  --mdc-text-button-container-shape: var(--r-btn);
+  --mdc-filled-button-container-shape: var(--r-sm);
+  --mdc-protected-button-container-shape: var(--r-sm);
+  --mdc-outlined-button-container-shape: var(--r-sm);
+  --mdc-text-button-container-shape: var(--r-sm);
   --mdc-filled-button-container-height: 40px;
   --mdc-protected-button-container-height: 40px;
   --mdc-outlined-button-container-height: 40px;
@@ -311,6 +311,11 @@ hr { border: 0; border-top: 1px solid var(--line); }
               transform var(--m-in) var(--ease);
 }
 .mat-mdc-button-base:not(.mat-mdc-icon-button) .mat-icon { margin-right: 6px; }
+
+/* square-ish action buttons; icon buttons and FABs stay round */
+.mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mat-mdc-fab):not(.mat-mdc-mini-fab) {
+  border-radius: var(--r-sm) !important;
+}
 
 .mat-mdc-button-base .mdc-button__label,
 .mat-mdc-tab .mdc-tab__text-label,
