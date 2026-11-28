@@ -4,7 +4,6 @@
 
 Ragatool is a locally deployable solution designed to empower users with their own knowledge base using Retrieval-Augmented Generation (RAG) and a Model Context Protocol (MCP) Server. This project allows you to vectorize various data sources – including books, specifications, documentation, code, and web pages – to create a personalized, local knowledge base. The core unit of organization is a "collection," which can be configured with different embedders and chunking settings to optimize retrieval.
 
-All 3rd party integrations (OnlyOffice, Mozilla Thunderbird, Microsoft Outlook) connect to Ragatool through a single unified MCP server interface using WebSocket communication.
 
 **Note:** This project is currently under active development, and many features are in pre-production.
 
@@ -97,8 +96,7 @@ code is only required once and expires after 15 minutes
 (`SETUP_CODE_TTL_MINUTES`); restart the backend to print a new one. After
 setup, sign in with the username and password.
 
-API tokens for MCP clients and extension WebSockets are managed on the
-**Access** page. Tokens are shown only once; revoking one takes effect
+API tokens for MCP clients are managed on the **Access** page. Tokens are shown only once; revoking one takes effect
 immediately.
 
 Sessions are stored server-side in SQLite and referenced by an `HttpOnly`
@@ -138,12 +136,9 @@ directly. Recommended setup:
    20/min per source address). Add Cloudflare WAF rate limits for
    `/api/auth/login` and `/api/auth/setup` as an outer layer.
 6. Enable HSTS and the managed WAF rules at Cloudflare.
-7. Keep MCP and extension WebSockets off the public hostname. If remote
-   clients need them, use a separate hostname protected by Cloudflare Access
-   service tokens **and** the Ragatool bearer token. Plugins authenticate the
-   WebSocket handshake with the API token as a `Sec-WebSocket-Protocol`
-   subprotocol, so the token never appears in the URL or proxy access logs.
-   Native clients may instead send `Authorization: Bearer ragt_...`.
+7. Keep the MCP server off the public hostname. If remote clients need it,
+   use a separate hostname protected by Cloudflare Access service tokens
+   **and** the Ragatool bearer token.
 
 Minimal `cloudflared` ingress (frontend only):
 
@@ -185,8 +180,8 @@ Use the **Agent** button in the topbar to open the right-side chat pane. The
 pane works in-process and does not require an MCP client, an API token, or the
 public **MCP ON** toggle. Its toolset is intentionally **read-only**: the agent
 can query collections, read chunks, and inspect summaries, tables of contents,
-and wiki pages, but it cannot mutate data or invoke extensions. This limits the
-impact of prompt injection from untrusted document text.
+and wiki pages, but it cannot mutate data. This limits the impact of prompt
+injection from untrusted document text.
 
 - Drag the divider on the pane's left edge to resize it. The visible state and
   width are remembered in the browser.
@@ -201,8 +196,8 @@ impact of prompt injection from untrusted document text.
 - Responses are plain text; tool calls appear as collapsible rows with their
   arguments and a result preview. Stop a request with the stop button.
 
-Mutating MCP tools (`add_*`, `update_*`, `delete_*`, wiki/TOC edits) and
-`call_extension` are not exposed to the agent. Use an MCP client if you need
+Mutating MCP tools (`add_*`, `update_*`, `delete_*`, wiki/TOC edits) are not
+exposed to the agent. Use an MCP client if you need
 write access with an explicit, human-supervised workflow.
 
 ## Ragatool MCP Configuration
@@ -226,54 +221,6 @@ client configuration as a bearer header:
       "headers": { "Authorization": "Bearer ragt_..." }
     }
 ```
-
-## 3rd Party Integrations
-
-Ragatool provides plugins for popular desktop applications, enabling AI agents to interact with your data across different platforms. All plugins communicate with the Ragatool server via WebSocket at `ws://localhost:8000/extensions/ws` and require an API token from the Access page.
-
-- Browser-based plugins (OnlyOffice, Thunderbird) pass the token as a
-  WebSocket subprotocol (`ragatool`, `<token>`), so it does not end up in URLs
-  or access logs.
-- The Outlook add-in reads the `RAGATOOL_TOKEN` environment variable (legacy
-  `RAGATOUL_TOKEN` still works) and uses the same subprotocol.
-- Native clients may also send `Authorization: Bearer ragt_...` on the
-  WebSocket handshake.
-
-### OnlyOffice Plugin
-
-Located in `plugins/onlyoffice/`
-
-The Ragatool OnlyOffice Plugin enables direct integration with the OnlyOffice text editor. This allows users to:
-- Connect OnlyOffice with the Ragatool RAG system.
-- Read and modify DOCX documents directly within the OnlyOffice editor, leveraging Ragatool's knowledge base.
-- Provides AI agent access to documents through the unified MCP server interface.
-
-### Mozilla Thunderbird Plugin
-
-Located in `plugins/thunderbird/`
-
-A WebExtension that connects Mozilla Thunderbird to the Ragatool server. Available commands:
-- `account_list` - Get list of all configured email accounts
-- `email_query` - Search messages by subject, author, date, read status, attachments, and more
-- `get_full_message` - Retrieve full message details including headers and MIME parts
-
-### Microsoft Outlook Plugin
-
-Located in `plugins/outlook/`
-
-A C# AddIn that integrates Microsoft Outlook with Ragatool. Provides similar functionality to the Thunderbird plugin, enabling AI agents to:
-- Access email accounts
-- Query and search emails
-- Retrieve full message content
-
-## Architecture
-
-All plugins use a unified WebSocket-based command protocol:
-```
-Client (Plugin) <--WebSocket--> Ragatool Server <---> MCP <---> AI Agent
-```
-
-This architecture allows any AI agent to interact with multiple desktop applications through a single MCP server endpoint.
 
 ## Development Status
 

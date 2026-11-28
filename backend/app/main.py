@@ -7,8 +7,7 @@ from dotenv import load_dotenv
 # Load environment variables from .env file if it exists
 load_dotenv()
 
-from app.dependencies import get_message_hub, get_message_hub_instance, get_extension_manager
- # Added get_extension_manager
+from app.dependencies import get_message_hub, get_message_hub_instance
 from app.routers import (
     items,
     collections,
@@ -18,7 +17,6 @@ from app.routers import (
     logs,
     settings,
     files,
-    extensions,
     summaries,
     auth,
     tokens,
@@ -60,20 +58,10 @@ async def lifespan(app: FastAPI):
     # Enable MCP Manager
     mcp_manager.enable()
     
-    # Get ExtensionManager and ensure it's initialized and started
-    # The dependency function get_extension_manager() handles DB initialization
-    extension_manager = get_extension_manager() 
-    # Start heartbeat if it exists and is configured
-    #if hasattr(extension_manager, 'start_heartbeat') and extension_manager.heartbeat_interval_seconds > 0:
-    #    extension_manager.start_heartbeat()
-
     yield
     
     # Shutdown: cleanup if needed
     mcp_manager.disable()
-    # Shutdown ExtensionManager if it has a shutdown method
-    if hasattr(extension_manager, 'shutdown'):
-        extension_manager.shutdown()
     
     # MessageHub's broadcast loop is daemon, will exit with app
 
@@ -137,9 +125,6 @@ app.include_router(
     settings.router, prefix="/settings", tags=["settings"], dependencies=protected
 )
 app.include_router(files.router, prefix="/files", tags=["files"], dependencies=protected)
-app.include_router(
-    extensions.router, prefix="/extensions", tags=["extensions"]
-)  # HTTP endpoints are protected individually; the WebSocket uses API tokens.
 app.include_router(
     summaries.router, prefix="/summaries", tags=["summaries"], dependencies=protected
 )

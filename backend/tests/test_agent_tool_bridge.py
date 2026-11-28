@@ -30,12 +30,11 @@ async def test_tool_list_is_read_only():
     assert "delete_summary" not in names
     assert "edit_wiki_page" not in names
     assert "add_to_collection" not in names
-    assert "call_extension" not in names
 
 
 @pytest.mark.asyncio
 async def test_execute_tool_rejects_mutating_tools():
-    for name in ("delete_summary", "edit_wiki_page", "add_fact", "call_extension"):
+    for name in ("delete_summary", "edit_wiki_page", "add_fact"):
         result = await tool_bridge.execute_tool(name, {})
 
         assert result["ok"] is False

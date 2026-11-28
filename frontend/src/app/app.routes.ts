@@ -11,7 +11,6 @@ export const routes: Routes = [
     { path: 'access', redirectTo: 'settings', pathMatch: 'full' },
     { path: 'collection/:collectionId', component: SelectedCollectionComponent, canActivate: [authGuard] },
     { path: 'collection', component: SelectedCollectionComponent, canActivate: [authGuard] },
-    { path: 'extension-tool/:toolId', component: SelectedCollectionComponent, canActivate: [authGuard] },
     { path: 'settings', component: SettingsComponent, canActivate: [authGuard] },
     { path: '', redirectTo: 'collection', pathMatch: 'full' }
 ];

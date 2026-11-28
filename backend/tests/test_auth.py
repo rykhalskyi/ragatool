@@ -1,15 +1,12 @@
 import asyncio
 import logging
-import queue
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
-from starlette.datastructures import Headers, QueryParams
 from starlette.requests import Request
-from starlette.websockets import WebSocketDisconnect
 
 import app.database as database
 from app.crud import crud_token, crud_user
@@ -25,17 +22,6 @@ from app.internal.auth import (
 )
 from app.internal.log_redaction import SensitiveQueryFilter, redact_sensitive
 from app.routers import auth, tokens
-from app.routers.extensions import (
-    WS_SUBPROTOCOL,
-    _extract_ws_credentials,
-    _is_valid_ws_token,
-)
-
-
-class FakeWebSocket:
-    def __init__(self, headers=None, query_params=None):
-        self.headers = Headers(headers or {})
-        self.query_params = QueryParams(query_params or {})
 
 
 @pytest.fixture
@@ -198,24 +184,6 @@ def test_db_token_verifier_accepts_and_rejects(client):
     assert asyncio.run(verifier.verify_token(token)) is None
 
 
-def test_extension_ws_token_check(client):
-    complete_setup(client)
-
-    token = generate_token()
-    with database.get_db_connection() as db:
-        row = crud_token.create_token(
-            db, "plugin", hash_token(token), token_prefix(token)
-        )
-
-    assert _is_valid_ws_token(token)
-    assert not _is_valid_ws_token("ragt_invalid")
-    assert not _is_valid_ws_token(None)
-
-    with database.get_db_connection() as db:
-        crud_token.revoke_token(db, row["id"])
-    assert not _is_valid_ws_token(token)
-
-
 def test_initialize_auth_seeds_from_env(tmp_path, monkeypatch):
     monkeypatch.setattr(database, "DATABASE_URL", str(tmp_path / "seed.db"))
     monkeypatch.setenv("RAGATOOL_ADMIN_PASSWORD_HASH", hash_password("password123"))
@@ -331,31 +299,10 @@ def test_current_user_never_exposes_password_hash(client):
     assert set(user) == {"id", "username", "session_version"}
 
 
-def test_ws_credentials_from_subprotocol():
-    websocket = FakeWebSocket(
-        headers={"sec-websocket-protocol": f"{WS_SUBPROTOCOL}, ragt_subprotocol"}
-    )
-    assert _extract_ws_credentials(websocket) == ("ragt_subprotocol", WS_SUBPROTOCOL)
-
-
-def test_ws_credentials_from_authorization_header():
-    websocket = FakeWebSocket(headers={"authorization": "Bearer ragt_header"})
-    assert _extract_ws_credentials(websocket) == ("ragt_header", None)
-
-
-def test_ws_credentials_ignore_query_token():
-    websocket = FakeWebSocket(query_params={"token": "ragt_in_query"})
-    assert _extract_ws_credentials(websocket) == (None, None)
-
-
-def test_ws_token_requires_expected_prefix():
-    assert not _is_valid_ws_token("not-a-ragatool-token")
-
-
 def test_sensitive_query_values_are_redacted():
     assert (
-        redact_sensitive("/extensions/ws?token=ragt_secret&x=1")
-        == "/extensions/ws?token=***&x=1"
+        redact_sensitive("/mcp?token=ragt_secret&x=1")
+        == "/mcp?token=***&x=1"
     )
 
     record = logging.LogRecord(
@@ -364,57 +311,11 @@ def test_sensitive_query_values_are_redacted():
         "",
         0,
         '%s - "%s %s %s" %d',
-        ("1.2.3.4", "GET", "/extensions/ws?token=ragt_secret", "HTTP/1.1", 200),
+        ("1.2.3.4", "GET", "/mcp?token=ragt_secret", "HTTP/1.1", 200),
         None,
     )
     SensitiveQueryFilter().filter(record)
     assert "ragt_secret" not in str(record.args)
-
-
-class FakeExtensionManager:
-    def register_client(self):
-        return "test-client", queue.Queue()
-
-    def unregister_client(self, client_id):
-        return None
-
-    def process_incoming_message(self, client_id, data):
-        return None
-
-
-def _ws_app():
-    from app.dependencies import get_extension_manager
-    from app.routers import extensions
-
-    test_app = FastAPI()
-    test_app.include_router(extensions.router, prefix="/extensions")
-    test_app.dependency_overrides[get_extension_manager] = FakeExtensionManager
-    return test_app
-
-
-def test_websocket_accepts_subprotocol_token(client):
-    complete_setup(client)
-    token = generate_token()
-    with database.get_db_connection() as db:
-        crud_token.create_token(db, "plugin", hash_token(token), token_prefix(token))
-
-    with TestClient(_ws_app()) as ws_client:
-        with ws_client.websocket_connect(
-            "/extensions/ws", subprotocols=[WS_SUBPROTOCOL, token]
-        ) as websocket:
-            assert websocket.accepted_subprotocol == WS_SUBPROTOCOL
-
-
-def test_websocket_rejects_query_token(client):
-    complete_setup(client)
-    token = generate_token()
-    with database.get_db_connection() as db:
-        crud_token.create_token(db, "plugin", hash_token(token), token_prefix(token))
-
-    with TestClient(_ws_app()) as ws_client:
-        with pytest.raises(WebSocketDisconnect):
-            with ws_client.websocket_connect(f"/extensions/ws?token={token}"):
-                pass
 
 
 def _make_request(headers, scheme="http"):
