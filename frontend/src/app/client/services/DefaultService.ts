@@ -53,4 +53,26 @@ export class DefaultService {
             url: '/',
         });
     }
+    /**
+     * Health Check
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public static healthCheckHealthGet(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/health',
+        });
+    }
+    /**
+     * Read Version
+     * @returns any Successful Response
+     * @throws ApiError
+     */
+    public static readVersionVersionGet(): CancelablePromise<any> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/version',
+        });
+    }
 }
