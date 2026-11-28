@@ -1,46 +1,64 @@
-<div>
-  <div class="inner-table">
-    <form class="import-controls" [formGroup]="importForm">
-      <mat-form-field appearance="fill" class="import-control">
-        <mat-label>Select Import Type</mat-label>
-        <mat-select formControlName="importType" 
-        [compareWith]="compareImportTypes" 
-        (selectionChange)="onImportTypeChange($event)" 
-        [attr.data-testid]="TestIds.importTypeSelect"
-        >
-          @for (type of importTypes; track type.name) {
+<section class="card import-card">
+  <header class="import-head">
+    <div>
+      <h2>Import</h2>
+      <p class="muted">Load a file or a URL into this collection, then vectorize it.</p>
+    </div>
+    @if (filesImported) {
+      <span class="status-pill is-info">Pages loaded</span>
+    }
+  </header>
+
+  <form class="import-controls" [formGroup]="importForm">
+    <mat-form-field appearance="outline" class="import-control">
+      <mat-label>Import type</mat-label>
+      <mat-select formControlName="importType"
+                  [compareWith]="compareImportTypes"
+                  (selectionChange)="onImportTypeChange($event)"
+                  [attr.data-testid]="TestIds.importTypeSelect">
+        @for (type of importTypes; track type.name) {
           <mat-option [value]="type" [attr.data-testid]="'import-type-option-' + type.name">{{ type.name }}</mat-option>
         }
-        </mat-select>
-        @if (importForm.get('importType')?.hasError('required') && importForm.get('importType')?.touched) {
-        <mat-error>
-          Import type is required.
-        </mat-error>
-        }
-
-      </mat-form-field>
-
-      @if (!twoStepImport()){
-        <button mat-raised-button type="button" class="import-control" color="accent" (click)="openSelectedImportDialog()" [disabled]="!importForm.get('importType')?.value" [attr.data-testid]="TestIds.importButton">Import</button>
+      </mat-select>
+      @if (importForm.get('importType')?.hasError('required') && importForm.get('importType')?.touched) {
+        <mat-error>Choose an import type.</mat-error>
       }
-      @else {
-         <button mat-raised-button type="button" class="import-control" color="accent" (click)="openSelectedImportDialog()" [disabled]="!importForm.get('importType')?.value || showProgressBar() || task()" [attr.data-testid]="TestIds.importStep1Button">1. Load to files</button>
-        @if (filesImported)
-        {
-            <button mat-raised-button type="button" class="import-control" color="accent" (click)="openPreviewPanel()" [disabled]="!importForm.get('importType')?.value || showProgressBar() || task()" [attr.data-testid]="TestIds.importStep2Button">2. Review and vectorize</button>
+    </mat-form-field>
+
+    @if (!twoStepImport()) {
+      <button mat-flat-button color="primary" type="button" class="import-control"
+              (click)="openSelectedImportDialog()"
+              [disabled]="!importForm.get('importType')?.value"
+              [attr.data-testid]="TestIds.importButton">Import</button>
+    } @else {
+      <div class="stepper">
+        @if (!filesImported) {
+          <button mat-flat-button color="primary" type="button"
+                  (click)="openSelectedImportDialog()"
+                  [disabled]="!importForm.get('importType')?.value || showProgressBar() || task()"
+                  [attr.data-testid]="TestIds.importStep1Button">1. Load pages</button>
+        } @else {
+          <button mat-stroked-button type="button"
+                  (click)="openSelectedImportDialog()"
+                  [disabled]="!importForm.get('importType')?.value || showProgressBar() || task()"
+                  [attr.data-testid]="TestIds.importStep1Button">1. Load more pages</button>
+          <button mat-flat-button color="primary" type="button"
+                  (click)="openPreviewPanel()"
+                  [disabled]="!importForm.get('importType')?.value || showProgressBar() || task()"
+                  [attr.data-testid]="TestIds.importStep2Button">2. Review and vectorize</button>
         }
-          
-        <button mat-raised-button type="button" class="import-control" color="accent" (click)="onDeleteFiles()" [disabled]="!filesImported || showProgressBar() || task()" [attr.data-testid]="TestIds.deleteFilesButton">Delete Files</button>
-      }
-      
-    </form>
+        <button mat-stroked-button type="button"
+                (click)="onDeleteFiles()"
+                [disabled]="!filesImported || showProgressBar() || task()"
+                [attr.data-testid]="TestIds.deleteFilesButton">Delete staged files</button>
+      </div>
+    }
+  </form>
 
-      <app-collection-details 
-        [collectionDetails]="collectionDetails()" 
-        [filesImported]="filesImported">
-      </app-collection-details>
+  <app-collection-details
+    [collectionDetails]="collectionDetails()"
+    [filesImported]="filesImported"></app-collection-details>
 
-  </div>
   @if (showPreview()) {
     @if (previewData(); as preview) {
       <app-preview-panel
@@ -53,28 +71,27 @@
       </app-preview-panel>
     }
   }
- @if (showProgressBar() && task() !== undefined) {
-    <div class="import-progress-bar" [attr.data-testid]="TestIds.importProgress">
-      <div class="progressbar-line">
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-        <button
-          mat-stroked-button
-          color="warn"
-          type="button"
-          (click)="cancelTask(task()!.id)"
-          [disabled]="task()!.status === 'CANCELLING'"
-          matTooltip="Stops the current task. In 2-step URL import, pages crawled so far are kept as files so you can review, import, or delete them."
-          [attr.data-testid]="TestIds.stopImportButton">
+
+  @if (showProgressBar() && task() !== undefined) {
+    <div class="import-progress" [attr.data-testid]="TestIds.importProgress">
+      <div class="progress-head">
+        <span class="status-pill"
+              [class.is-ok]="task()!.status === 'RUNNING'"
+              [class.is-warn]="task()!.status === 'CANCELLING'"
+              [class.is-danger]="task()!.status !== 'RUNNING' && task()!.status !== 'CANCELLING'">
+          {{ task()!.status | titlecase }}
+        </span>
+        <span class="progress-info mono muted">{{ infoString() }}</span>
+        <button mat-stroked-button type="button" class="stop-button"
+                (click)="cancelTask(task()!.id)"
+                [disabled]="task()!.status === 'CANCELLING'"
+                matTooltip="Stops the current task. In two-step URL import, pages crawled so far are kept as files."
+                [attr.data-testid]="TestIds.stopImportButton">
           <mat-icon>{{ task()!.status === 'CANCELLING' ? 'hourglass_top' : 'stop_circle' }}</mat-icon>
           {{ task()!.status === 'CANCELLING' ? 'Stopping…' : 'Stop' }}
         </button>
       </div>
-      <p>
-        <span [ngStyle]="{'color': task()!.status === 'RUNNING' ? 'green' : 'red'}">
-            {{ task()!.status | uppercase }}
-         </span> 
-         {{ infoString() }}
-      </p>
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     </div>
   }
-</div>
+</section>

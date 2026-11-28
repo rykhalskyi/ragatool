@@ -81,7 +81,7 @@ export class LlmProfilesComponent implements OnInit {
   private openDialog(profile: LlmProfile | null): void {
     const data: LlmProfileDialogData = { profile, providers: this.providers };
     this.dialog
-      .open(LlmProfileDialogComponent, { width: '560px', data })
+      .open(LlmProfileDialogComponent, { width: '600px', maxWidth: '94vw', data })
       .afterClosed()
       .subscribe((result: LlmProfile | undefined) => {
         if (result) {
@@ -131,7 +131,7 @@ export class LlmProfilesComponent implements OnInit {
     const confirmed = await firstValueFrom(
       this.dialog
         .open(DeleteConfirmationDialogComponent, {
-          data: {
+          width: '440px', maxWidth: '92vw', data: {
             title: 'Delete LLM profile',
             message: `Delete "${profile.name}"? The stored API key will be removed.`,
           },

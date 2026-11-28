@@ -17,7 +17,7 @@
             </div>
             <div class="chunk-navigation">
               <button mat-button (click)="onPrevious()" [disabled]="isLoading || isFirstPage" [attr.data-testid]="TestIds.inspectPrevButton">Previous</button>
-              {{ chunk_id() }}
+              <span class="mono muted">{{ chunk_id() }}</span>
               <button mat-button (click)="onNext()" [disabled]="isLoading || isLastPageLoaded" [attr.data-testid]="TestIds.inspectNextButton">Next</button>
             </div>
           }
@@ -54,7 +54,7 @@
             }
           </div>
           <form [formGroup]="queryForm" (ngSubmit)="onQuerySubmit()" class="query-form">
-            <mat-form-field appearance="fill" class="query-input-field">
+            <mat-form-field appearance="outline" class="query-input-field">
               <mat-label>Your query</mat-label>
               <input matInput formControlName="query" placeholder="Type your query here" [attr.data-testid]="TestIds.queryInput">
             </mat-form-field>

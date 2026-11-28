@@ -1,14 +1,18 @@
 <div class="auth-page">
   <mat-card class="auth-card">
-    <img
-      class="mascot"
-      src="assets/login-mouse.png"
-      alt="Ragatool mouse mascot"
-    />
+    <span class="mark-tile auth-mark">
+      <img
+        src="assets/mark-128.png"
+        width="112"
+        height="112"
+        alt=""
+        decoding="async"
+      />
+    </span>
 
-    <h1>Create your account</h1>
+    <h1>Set up Ragatool</h1>
     <p class="subtitle">
-      This is the first run. Use the setup code printed in the backend logs.
+      First run. Enter the setup code printed in the backend logs, then choose your admin account.
     </p>
 
     <form (ngSubmit)="submit()" class="auth-form">

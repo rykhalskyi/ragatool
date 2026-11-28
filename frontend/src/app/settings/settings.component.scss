@@ -1,7 +1,7 @@
 .settings-container {
-  max-width: 1100px;
+  width: min(100% - 2 * var(--gut), 1000px);
   margin: 0 auto;
-  padding: 24px;
+  padding: var(--s6) 0 var(--s8);
   box-sizing: border-box;
 }
 
@@ -9,21 +9,24 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
+  gap: var(--s4);
+  margin-bottom: var(--s5);
 }
 
 h1 {
   margin: 0;
-  font-size: 28px;
-  font-weight: 600;
-  color: #14324f;
+  font-size: var(--t-h1);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 
 .subtitle {
   margin: 6px 0 0;
   max-width: 640px;
-  color: #5b6b7b;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.5;
 }
 
 .settings-tabs {
@@ -31,121 +34,97 @@ h1 {
   gap: 4px;
   width: fit-content;
   max-width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: var(--s5);
   padding: 4px;
   overflow-x: auto;
-  border: 1px solid #dbe3ec;
-  border-radius: 12px;
-  background: #edf2f8;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-3);
 }
 
 .tab-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 18px;
-  border: 0;
-  border-radius: 9px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
   background: transparent;
-  color: #44566b;
+  color: var(--muted);
   font: inherit;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color var(--m-in) var(--ease), color var(--m-in) var(--ease);
 }
-
 .tab-button mat-icon {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
 }
-
 .tab-button:hover {
-  color: #14324f;
-  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  background: var(--surface-2);
 }
-
 .tab-button.active {
-  color: #14324f;
-  background: #fff;
-  box-shadow: 0 2px 10px rgba(20, 50, 79, 0.14);
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
 }
-
 .tab-button:focus-visible {
-  outline: 2px solid #14324f;
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 
 .panel {
   width: 100%;
-  padding: 24px;
+  padding: var(--s5);
   box-sizing: border-box;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 8px 30px rgba(20, 40, 70, 0.08);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
 }
 
 .panel-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: var(--s4);
+  margin-bottom: var(--s4);
 }
-
 .panel-header h2 {
   margin: 0 0 4px;
-  font-size: 20px;
-  font-weight: 600;
-  color: #14324f;
+  font-size: var(--t-h2);
+  color: var(--ink);
 }
-
 .panel-header p {
   margin: 0;
   max-width: 720px;
-  color: #5b6b7b;
-  font-size: 14px;
-  line-height: 1.45;
+  color: var(--muted);
+  font-size: var(--t-small);
+  line-height: 1.5;
 }
+.panel-header button { flex-shrink: 0; }
 
-.panel-header button {
-  flex-shrink: 0;
-}
-
-.settings-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.agent-settings {
-  margin-bottom: 28px;
-}
+.settings-list { display: flex; flex-direction: column; }
+.agent-settings { margin-bottom: var(--s6); }
 
 .setting-item {
-  padding: 18px 0;
-  border-top: 1px solid #eef1f5;
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
 }
-
-.setting-item:first-child {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.setting-item:last-child {
-  padding-bottom: 0;
-}
-
-.setting-item mat-form-field {
-  width: min(100%, 360px);
-}
+.setting-item:first-child { padding-top: 0; border-top: 0; }
+.setting-item:last-child { padding-bottom: 0; }
+.setting-item mat-form-field { width: min(100%, 380px); }
 
 .setting-description {
   margin: 8px 0 0;
   max-width: 760px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #5b6b7b;
+  font-size: var(--t-label);
+  line-height: 1.5;
+  color: var(--muted);
 }
 
 @media (max-width: 760px) {
@@ -154,14 +133,6 @@ h1 {
     flex-direction: column;
     align-items: stretch;
   }
-
-  .settings-tabs {
-    width: 100%;
-  }
-
-  .tab-button {
-    flex: 1;
-    justify-content: center;
-    padding-inline: 12px;
-  }
+  .settings-tabs { width: 100%; }
+  .tab-button { flex: 1; justify-content: center; padding-inline: 10px; }
 }

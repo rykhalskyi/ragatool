@@ -210,14 +210,14 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
     const commonData = this.getDialogData(selectedImportType);
 
     if (selectedImportType.name === 'FILE') {
-      this.dialog.open(FileImportDialog, { data: { ...commonData, twoStepImport: this.twoStepImport() } })
+      this.dialog.open(FileImportDialog, { width: '760px', maxWidth: '94vw', data: { ...commonData, twoStepImport: this.twoStepImport() } })
         .afterClosed()
         .subscribe(result => { if (result) this.handleFileImport(result, selectedImportType); });
       return;
     }
 
     if (selectedImportType.name === 'URL') {
-      this.dialog.open(UrlImportDialog, { data: {...commonData, twoStepImport: this.twoStepImport() } })
+      this.dialog.open(UrlImportDialog, { width: '800px', maxWidth: '94vw', data: {...commonData, twoStepImport: this.twoStepImport() } })
         .afterClosed()
         .subscribe(result => { if (result) this.handleUrlImport(result, selectedImportType); });
       return;
@@ -467,7 +467,7 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
     if (!this.collection) return;
 
     const dialogRef = this.dialog.open(DeleteConfirmationDialogComponent, {
-      data: {
+      width: '440px', maxWidth: '92vw', data: {
         title: 'Delete Files',
         message: `Are you sure you want to delete all files from collection "${this.collection.name}"?`
       },

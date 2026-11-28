@@ -138,7 +138,7 @@ export class SelectedCollectionComponent implements OnInit, OnDestroy {
     if (!this.collection) return;
 
     const dialogRef = this.dialog.open(DeleteConfirmationDialogComponent, {
-      data: {
+      width: '440px', maxWidth: '92vw', data: {
         title: 'Delete Collection',
         message: `Are you sure you want to delete collection "${this.collection.name}"?`
       },

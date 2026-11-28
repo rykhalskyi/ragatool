@@ -43,11 +43,11 @@
                     [checked]="isTrue(setting.value)"
                     (change)="updateSetting(setting, $event.checked.toString())"
                     [attr.data-testid]="testIdFor(setting)">
-                    {{ setting.name }}
+                    {{ labelFor(setting.name) }}
                   </mat-slide-toggle>
                 } @else if (optionsFor(setting); as options) {
                   <mat-form-field appearance="outline">
-                    <mat-label>{{ setting.name }}</mat-label>
+                    <mat-label>{{ labelFor(setting.name) }}</mat-label>
                     <mat-select
                       [value]="setting.value"
                       (selectionChange)="updateSetting(setting, $event.value)"
@@ -59,12 +59,12 @@
                   </mat-form-field>
                 } @else if (isNumeric(setting.value)) {
                   <mat-form-field appearance="outline">
-                    <mat-label>{{ setting.name }}</mat-label>
+                    <mat-label>{{ labelFor(setting.name) }}</mat-label>
                     <input matInput type="number"
                            [value]="setting.value"
                            (input)="updateSetting(setting, $event.target.value)"
-                           [placeholder]="setting.name"
-                           [title]="setting.name"
+                           [placeholder]="labelFor(setting.name)"
+                           [title]="labelFor(setting.name)"
                            [attr.data-testid]="testIdFor(setting)"
                            [min]="minFor(setting)"
                            required>
@@ -76,12 +76,12 @@
                   </mat-form-field>
                 } @else {
                   <mat-form-field appearance="outline">
-                    <mat-label>{{ setting.name }}</mat-label>
+                    <mat-label>{{ labelFor(setting.name) }}</mat-label>
                     <input matInput type="text"
                            [value]="setting.value"
                            (input)="updateSetting(setting, $event.target.value)"
-                           [placeholder]="setting.name"
-                           [title]="setting.name"
+                           [placeholder]="labelFor(setting.name)"
+                           [title]="labelFor(setting.name)"
                            [attr.data-testid]="testIdFor(setting)"
                            required>
                   </mat-form-field>
@@ -112,12 +112,12 @@
             @for (setting of agentSettings; track setting.name) {
               <div class="setting-item">
                 <mat-form-field appearance="outline">
-                  <mat-label>{{ setting.name }}</mat-label>
+                  <mat-label>{{ labelFor(setting.name) }}</mat-label>
                   <input matInput type="number"
                          [value]="setting.value"
                          (input)="updateSetting(setting, $event.target.value)"
-                         [placeholder]="setting.name"
-                         [title]="setting.name"
+                         [placeholder]="labelFor(setting.name)"
+                         [title]="labelFor(setting.name)"
                          [attr.data-testid]="testIdFor(setting)"
                          [min]="minFor(setting)"
                          required>

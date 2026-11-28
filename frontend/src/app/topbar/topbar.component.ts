@@ -70,8 +70,8 @@ export class TopbarComponent implements OnInit {
 
  openAddCollectionDialog(): void {
     const dialogRef = this.dialog.open(AddCollectionDialogComponent, {
-      width: 'auto',
-      height: 'auto',
+      width: '440px',
+      maxWidth: '92vw',
       data: {}
     });
 

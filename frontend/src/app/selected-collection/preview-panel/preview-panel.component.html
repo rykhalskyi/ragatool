@@ -93,12 +93,12 @@
     <div class="content-viewer-container">
       <form class="import-form" [formGroup]="chunkForm" (ngSubmit)="onUpdateChunks()">
         <div class="parameters">
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Model</mat-label>
             <input matInput formControlName="model" [attr.data-testid]="TestIds.modelInput">
           </mat-form-field>
 
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Chunk Size</mat-label>
             <input matInput type="number" formControlName="chunkSize" [attr.data-testid]="TestIds.chunkSizeInput">
             @if (chunkForm.get('chunkSize')?.hasError('required') && chunkForm.get('chunkSize')?.touched) {
@@ -109,7 +109,7 @@
             }
           </mat-form-field>
 
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Chunk Overlap</mat-label>
             <input matInput type="number" formControlName="chunkOverlap" [attr.data-testid]="TestIds.chunkOverlapInput">
             @if (chunkForm.get('chunkOverlap')?.hasError('required') && chunkForm.get('chunkOverlap')?.touched) {
@@ -120,8 +120,8 @@
             }
           </mat-form-field>
 
-          <mat-form-field appearance="fill" class="chunk-type">
-            <mat-label>Select Chunk Type</mat-label>
+          <mat-form-field appearance="outline" class="chunk-type">
+            <mat-label>Chunk type</mat-label>
             <mat-select formControlName="chunkType" [attr.data-testid]="TestIds.previewDialogChunkTypeSelect">
               @for (type of chunkTypes(); track type) {
                 <mat-option [value]="type">{{ type }}</mat-option>
@@ -136,12 +136,11 @@
         <div class="form-actions">
           <mat-checkbox formControlName="noChunks" [attr.data-testid]="TestIds.previewDialogNoChunksCheckbox">No chunks</mat-checkbox>
           <button
-            mat-raised-button
+            mat-stroked-button
             type="button"
-            color="accent"
             (click)="onUpdateChunks()"
             [attr.data-testid]="TestIds.previewDialogUpdateChunksButton">
-            Update
+            Preview chunks
           </button>
         </div>
       </form>
@@ -151,8 +150,8 @@
       </div>
 
       <div class="chunk-navigation">
-        <button mat-button type="button" (click)="onPrevious()" [attr.data-testid]="TestIds.previewDialogPrevButton">prev</button>
-        <button mat-button type="button" (click)="onNext()" [attr.data-testid]="TestIds.previewDialogNextButton">next</button>
+        <button mat-button type="button" (click)="onPrevious()" [attr.data-testid]="TestIds.previewDialogPrevButton">Previous chunk</button>
+        <button mat-button type="button" (click)="onNext()" [attr.data-testid]="TestIds.previewDialogNextButton">Next chunk</button>
       </div>
     </div>
   </div>
@@ -166,7 +165,7 @@
       (click)="onImport()"
       [disabled]="selectedCount() === 0"
       [attr.data-testid]="TestIds.previewDialogImportButton">
-      Import
+      Vectorize selected
     </button>
   </div>
 </section>

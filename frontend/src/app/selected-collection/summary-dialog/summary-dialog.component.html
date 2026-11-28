@@ -37,18 +37,18 @@
     <div class="summary-viewer-container">
       @if (isAdding || isEditing) {
         <form [formGroup]="summaryForm" class="summary-form">
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Level</mat-label>
             <mat-select formControlName="type">
-              <mat-option [value]="0">CHUNK</mat-option>
-              <mat-option [value]="1">CHAPTER</mat-option>
-              <mat-option [value]="2">BOOK</mat-option>
+              <mat-option [value]="0">Chunk</mat-option>
+              <mat-option [value]="1">Chapter</mat-option>
+              <mat-option [value]="2">Book</mat-option>
               <mat-option [value]="3">TOC</mat-option>
-              <mat-option [value]="4">WIKI</mat-option>
+              <mat-option [value]="4">Wiki</mat-option>
             </mat-select>
           </mat-form-field>
 
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Content</mat-label>
             <textarea matInput formControlName="summary" rows="13" placeholder="Summary content" [attr.data-testid]="TestIds.summaryContentPreview"></textarea>
             @if (summaryForm.get('summary')?.hasError('required')) {

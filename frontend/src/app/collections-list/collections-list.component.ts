@@ -67,4 +67,8 @@ export class CollectionsListComponent implements OnInit, OnDestroy {
 
     this.router.navigate(['/collection', collectionId]);
   }
+
+  isActive(collectionId: string): boolean {
+    return this.router.url === '/collection/' + collectionId;
+  }
 }

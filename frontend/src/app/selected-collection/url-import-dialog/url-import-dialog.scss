@@ -1,57 +1,43 @@
-.url-input {
-  width: 100%;
+:host {
+  display: block;
+}
+
+.dialog {
+  margin: 0;
 }
 
 .import-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.url-input { width: 100%; }
+
+.parameters {
   display: grid;
-  grid: 50px auto / auto;
-  grid-gap: 36px; // Space between form fields
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--s3);
+}
 
-  .row1{
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-  }
+.checks { display: flex; flex-direction: column; gap: var(--s2); }
 
-  .row2{
-    grid-row: 2;
-    display: grid;
-    grid-gap: 16px;
-  }
+.filter-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  flex-wrap: wrap;
+}
+.filter-checkbox { margin-top: 12px; }
+.url-filter-regex-input { flex: 1 1 280px; min-width: 0; }
 
-  .row3{
-    grid-row: 3;
-  }
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
 
-  .row4-with-filter {
-    grid-row: 4;
-    display: flex;
-    align-items: center;
-    gap: 16px; // Adjust gap as needed
-  }
-
-  .url-filter-regex-input {
-    flex-grow: 1; // Allow the input to take available space
-    margin-left: 20px;
-    width: 400px;
-  }
-
-  .parameters{
-    display: flex;
-    flex-direction: row;
-    gap: 16px;
-    height: 80px;
-  }
-
-
-  .file-input-container {
-    display: flex;
-    align-items: center;
-    gap: 8px; // Space between button and file name
-  }
-
-  .file-name {
-    font-style: italic;
-    color: #555;
-  }
+@media (max-width: 640px) {
+  .parameters { grid-template-columns: 1fr; }
+  .filter-checkbox { margin-top: 0; }
 }

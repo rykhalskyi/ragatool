@@ -1,57 +1,98 @@
 .content {
-  padding-top: 64px; /* Match topbar height */
-  height: calc(100vh - 64px);
+  padding-top: var(--topbar);
+  min-height: 100vh;
+  height: 100vh;
+  background: var(--bg);
 
   &.auth-layout {
     padding-top: 0;
-    height: 100vh;
   }
 
   .main-container {
     display: flex;
     height: 100%;
+    min-height: 0;
   }
 
   .topic-list {
-    width: var(--topic-list-width, 20%);
+    width: var(--rail);
+    flex: 0 0 var(--rail);
     height: 100%;
     overflow-y: auto;
+    background: var(--surface-2);
   }
 
-  .vertical-divider {
-    width: 5px;
-    background-color: #ccc;
+  .vertical-divider,
+  .agent-divider {
+    position: relative;
+    flex: 0 0 1px;
+    width: 1px;
+    background: var(--line);
     cursor: col-resize;
-    transition: background-color 0.3s;
+    transition: background-color var(--m-in) var(--ease);
+
+    /* a wide, invisible hit area around a 1px hairline */
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -4px;
+      right: -4px;
+    }
+    &:hover,
+    &:active {
+      background: var(--accent);
+    }
   }
 
-  .vertical-divider:hover {
-    background-color: #aaa;
-  }
+  .agent-divider { z-index: 2; }
 
   .selected-topic {
-    flex-grow: 1;
+    flex: 1 1 auto;
     min-width: 0;
     height: 100%;
-    overflow-y: scroll;
+    overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-gutter: stable;
+    background: var(--bg);
   }
 
-  .agent-divider {
-    width: 5px;
-    flex: 0 0 5px;
-    background-color: #ccc;
-    cursor: col-resize;
-    transition: background-color 0.3s;
-  }
-
-  .agent-divider:hover {
-    background-color: #aaa;
+  app-agent-pane {
+    flex: 0 0 auto;
+    height: 100%;
   }
 }
 
 @media (max-width: 900px) {
-  .content .agent-divider {
-    display: none;
+  .content {
+    .vertical-divider { display: none; }
+    .agent-divider { display: none; }
+    .topic-list { width: 240px; flex-basis: 240px; }
+  }
+}
+
+@media (max-width: 640px) {
+  .content {
+    height: auto;
+    min-height: calc(100vh - var(--topbar));
+
+    .main-container {
+      flex-direction: column;
+      height: auto;
+    }
+
+    .topic-list {
+      width: 100%;
+      flex: 0 0 auto;
+      height: auto;
+      max-height: 38vh;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .selected-topic {
+      height: auto;
+      overflow: visible;
+    }
   }
 }

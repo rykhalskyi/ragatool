@@ -1,42 +1,47 @@
 <div class="topbar-content">
-  <div class="controls" >
-  <img src="assets/ragatouille_logo1_sm.png" height="32" width="32" alt="logo">
-    <span class="title"> Ragatool </span>
-    
-
-    <button mat-button class="menu-button" (click)="openAddCollectionDialog()" [attr.data-testid]="TestIds.addCollectionButton">
-      <mat-icon>add</mat-icon>
-      Add Collection
-    </button>
-
-     <button mat-button class="menu-button" (click)="settings_click()" [attr.data-testid]="TestIds.settingsButton">
-      <mat-icon>settings</mat-icon>
-      Settings
-    </button>
-
-     <button mat-button class="menu-button"
-             [class.active]="agentUi.visible()"
-             (click)="agentUi.toggle()"
-             [attr.data-testid]="TestIds.agentToggleButton"
-             matTooltip="Toggle agent pane">
-      <mat-icon>smart_toy</mat-icon>
-      Agent
-    </button>
-
+  <div class="brand">
+    <span class="mark-tile brand-mark">
+      <img src="assets/mark-64.png" width="36" height="36" alt="">
+    </span>
+    <span class="title">Ragatool</span>
   </div>
 
-<div>
-@if (version) {
+  <nav class="controls" aria-label="Main">
+    <button mat-flat-button color="primary" class="menu-button add-button"
+            (click)="openAddCollectionDialog()" aria-label="Add collection"
+            [attr.data-testid]="TestIds.addCollectionButton">
+      <mat-icon>add</mat-icon>
+      <span class="btn-label">Add collection</span>
+    </button>
+
+    <button mat-button class="menu-button" (click)="settings_click()" aria-label="Settings"
+            [attr.data-testid]="TestIds.settingsButton">
+      <mat-icon>settings</mat-icon>
+      <span class="btn-label">Settings</span>
+    </button>
+
+    <button mat-button class="menu-button" aria-label="Toggle agent pane"
+            [class.active]="agentUi.visible()"
+            (click)="agentUi.toggle()"
+            [attr.data-testid]="TestIds.agentToggleButton">
+      <mat-icon>smart_toy</mat-icon>
+      <span class="btn-label">Agent</span>
+    </button>
+  </nav>
+
+  <div class="topbar-end">
+    @if (version) {
       <span class="version" [attr.data-testid]="TestIds.versionLabel">v{{ version }}</span>
     }
 
-    <button #taskCenterButton mat-button class="menu-button" 
-        (click)="openTaskCenter()"
-        matTooltip="TaskCenter" >
-      <mat-icon [matBadge]="taskCount" [matBadgeHidden]="(taskCount < 1)">notifications</mat-icon>
+    <button #taskCenterButton mat-icon-button class="menu-button"
+            (click)="openTaskCenter()" aria-label="Tasks" matTooltip="Tasks">
+      <mat-icon [matBadge]="taskCount" matBadgeSize="small"
+                [matBadgeHidden]="taskCount < 1">notifications</mat-icon>
     </button>
 
-    <mat-slide-toggle [checked]="isMcpEnabled" (change)="onToggleChange($event)">MCP ON</mat-slide-toggle>
+    <div class="mcp-toggle">
+      <mat-slide-toggle [checked]="isMcpEnabled" (change)="onToggleChange($event)">MCP server</mat-slide-toggle>
+    </div>
   </div>
-
 </div>

@@ -188,12 +188,12 @@ export class SummaryDialogComponent implements OnInit {
 
   getLevelName(type: number): string {
     switch (type) {
-      case 0: return 'CHUNK';
-      case 1: return 'CHAPTER';
-      case 2: return 'BOOK';
+      case 0: return 'Chunk';
+      case 1: return 'Chapter';
+      case 2: return 'Book';
       case 3: return 'TOC';
-      case 4: return 'WIKI';
-      default: return 'LEVEL ' + type;
+      case 4: return 'Wiki';
+      default: return 'Level ' + type;
     }
   }
 

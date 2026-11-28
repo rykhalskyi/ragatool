@@ -2,6 +2,7 @@ import { Component, Input, OnChanges, signal, SimpleChanges } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { CollectionDetails } from '../../client/models/CollectionDetails';
 import { MatListModule } from '@angular/material/list';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog'; // Import MatDialog
 import { MatButtonModule } from '@angular/material/button';
 import { InspectDialogComponent } from '../inspect-dialog/inspect-dialog.component'; // Import InspectDialogComponent
@@ -11,7 +12,7 @@ import { TestIds } from '../../testing/test-ids';
 @Component({
   selector: 'app-collection-details',
   standalone: true,
-  imports: [CommonModule, MatListModule, MatButtonModule],
+  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule],
   templateUrl: './collection-details.component.html',
   styleUrls: ['./collection-details.component.scss']
 })
@@ -36,7 +37,10 @@ export class CollectionDetailsComponent implements OnChanges{
   openInspectDialog(): void {
     if (this.collectionDetails) {
       this.dialog.open(InspectDialogComponent, {
-        width: '800px', // Adjust width as needed
+        width: '900px',
+        maxWidth: '94vw',
+        height: '640px',
+        maxHeight: '88vh',
         data: { collectionId: this.collectionDetails.id }
       });
     }
@@ -46,7 +50,9 @@ export class CollectionDetailsComponent implements OnChanges{
     if (this.collectionDetails) {
       this.dialog.open(SummaryDialogComponent, {
         width: '1000px',
+        maxWidth: '94vw',
         height: '750px',
+        maxHeight: '88vh',
         data: { 
           collectionId: this.collectionDetails.id,
           collectionName: this.collectionDetails.name 
