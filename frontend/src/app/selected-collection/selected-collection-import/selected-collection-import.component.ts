@@ -25,6 +25,8 @@ import { CollectionDetails, CollectionsService, FileImportSettings, FilesService
 import { TaskCenterService } from '../../task-center/task-center.service';
 import { SettingsService } from '../../settings.service';
 import { PreviewPanelComponent } from '../preview-panel/preview-panel.component';
+import { InspectDialogComponent } from '../inspect-dialog/inspect-dialog.component';
+import { SummaryDialogComponent } from '../summary-dialog/summary-dialog.component';
 import { CollectionRefreshService } from '../../collection-refresh.service';
 import { DeleteConfirmationDialogComponent } from '../../delete-confirmation-dialog/delete-confirmation-dialog.component';
 import { TestIds } from '../../testing/test-ids';
@@ -43,7 +45,9 @@ import { TestIds } from '../../testing/test-ids';
     MatTooltipModule,
     CollectionDetailsComponent,
     MatIconModule,
-    PreviewPanelComponent
+    PreviewPanelComponent,
+    InspectDialogComponent,
+    SummaryDialogComponent
   ],
   templateUrl: './selected-collection-import.component.html',
   styleUrl: './selected-collection-import.component.scss',
@@ -75,6 +79,8 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
   });
   twoStepImport = signal<boolean>(false);
   showPreview = signal(false);
+  showInspect = signal(false);
+  showSummary = signal(false);
   previewData = signal<{
     collectionName: string | undefined;
     collectionId: string;
@@ -144,6 +150,8 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
       // collections (not on every background refresh).
       if (previousCollectionId !== currentCollectionId) {
         this.showPreview.set(false);
+        this.showInspect.set(false);
+        this.showSummary.set(false);
         this.previewData.set(null);
       }
 
@@ -399,6 +407,8 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
       console.error('Failed to load latest collection settings for preview:', error);
     }
 
+    this.showInspect.set(false);
+    this.showSummary.set(false);
     this.previewData.set({
       collectionName,
       collectionId: collection.id,
@@ -410,6 +420,26 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
 
   closePreviewPanel(): void {
     this.showPreview.set(false);
+  }
+
+  openInspectPanel(): void {
+    this.showPreview.set(false);
+    this.showSummary.set(false);
+    this.showInspect.set(true);
+  }
+
+  closeInspectPanel(): void {
+    this.showInspect.set(false);
+  }
+
+  openSummaryPanel(): void {
+    this.showPreview.set(false);
+    this.showInspect.set(false);
+    this.showSummary.set(true);
+  }
+
+  closeSummaryPanel(): void {
+    this.showSummary.set(false);
   }
 
   async onPreviewImport(result: any): Promise<void> {

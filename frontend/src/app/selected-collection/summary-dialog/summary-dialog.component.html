@@ -1,6 +1,12 @@
-<div class="container-margin">
-  <h1 mat-dialog-title [attr.data-testid]="TestIds.summaryDialogTitle">Summaries for {{ data.collectionName }}</h1>
-  <div mat-dialog-content class="dialog-content">
+<section class="summary-panel">
+  <div class="panel-header">
+    <h2 [attr.data-testid]="TestIds.summaryDialogTitle">Summaries for {{ resolvedCollectionName }}</h2>
+    <button mat-icon-button type="button" aria-label="Close summaries" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="dialog-content"
+       [class.is-empty]="!isLoading && !error && summaries.length === 0 && !isAdding && !isEditing">
     <div class="summary-list-container">
       <div class="list-header">
         <span>Summaries</span>
@@ -88,7 +94,4 @@
       }
     </div>
   </div>
-  <div mat-dialog-actions align="end">
-    <button mat-button (click)="onClose()">Close</button>
-  </div>
-</div>
+</section>

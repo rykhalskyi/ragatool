@@ -1,22 +1,77 @@
-.container-margin {
+:host {
+  display: block;
+  margin-top: var(--s5);
+  --panel-body-height: clamp(320px, 52vh, 520px);
+}
+
+.inspect-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.panel-header h2 {
   margin: 0;
+  font-size: var(--t-h3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dialog-content {
-  height: 500px;
+  height: var(--panel-body-height);
+  padding: var(--s4);
   display: flex;
   flex-direction: column;
+  min-height: 0;
+}
+
+mat-tab-group {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The tab body is scrollable by default. Let the chunk/chat viewers own the
+   scrolling so the panel does not show two nested scrollbars. */
+:host ::ng-deep .mat-mdc-tab-group {
+  display: flex;
+  flex-direction: column;
+}
+:host ::ng-deep .mat-mdc-tab-body-wrapper {
+  flex: 1;
+  min-height: 0;
+}
+:host ::ng-deep .mat-mdc-tab-body {
+  height: 100%;
+}
+:host ::ng-deep .mat-mdc-tab-body-content {
+  height: 100%;
+  overflow: hidden;
 }
 
 .tab-content {
   padding: 0;
-  height: 360px;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .chunk-viewer {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -52,6 +107,7 @@
 
 .chat-messages {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-md);

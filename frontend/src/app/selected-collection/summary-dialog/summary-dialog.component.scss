@@ -1,19 +1,56 @@
-.container-margin {
+:host {
+  display: block;
+  margin-top: var(--s5);
+  --panel-body-height: clamp(320px, 52vh, 520px);
+}
+
+.summary-panel {
   display: flex;
   flex-direction: column;
-  max-height: 90vh;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
   overflow: hidden;
+  background: var(--surface);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.panel-header h2 {
   margin: 0;
+  font-size: var(--t-h3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dialog-content {
   display: grid;
   grid-template-columns: 300px 1fr;
   gap: var(--s4);
-  height: 70vh;
-  min-height: 510px;
-  padding: 0 !important;
-  overflow: hidden !important;
+  height: var(--panel-body-height);
+  padding: 0 var(--s4);
+  overflow: hidden;
+}
+
+/* Keep the panel compact when there is nothing to show. */
+.dialog-content.is-empty {
+  height: auto;
+  min-height: 0;
+}
+.dialog-content.is-empty .summary-list-container {
+  height: auto;
+  min-height: 0;
+}
+.dialog-content.is-empty .summary-viewer-container {
+  height: auto;
+  min-height: 0;
 }
 
 .summary-list-container {
@@ -114,7 +151,7 @@
 .no-data, .no-selection {
   color: var(--muted);
   text-align: center;
-  margin-top: var(--s7);
+  margin: var(--s5) 0;
 }
 
 @media (max-width: 760px) {
