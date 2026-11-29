@@ -69,6 +69,7 @@
             <div
               class="file-item"
               [class.active]="selectedFile()?.id === file.id"
+              [class.single-line]="!parts.isUrl"
               (click)="onFileSelected(file)"
               [matTooltip]="file.source"
               matTooltipPosition="right"

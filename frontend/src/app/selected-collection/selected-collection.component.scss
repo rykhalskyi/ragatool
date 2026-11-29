@@ -1,16 +1,15 @@
 :host {
   display: block;
   width: 100%;
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
 }
 
-/* fill the available column height so the logs card can take the rest */
+/* fill the available column height so the logs card can take the rest, but
+   grow past it (and let the column scroll) when the import section is tall */
 .collection-view {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 0;
+  min-height: 100%;
   box-sizing: border-box;
   padding-bottom: var(--s5);
 }
@@ -61,9 +60,10 @@
   margin-top: var(--s5);
 }
 
-/* the logs section takes whatever height is left in the column */
+/* the logs section takes whatever height is left in the column, but never
+   shrinks below its content (the page scrolls instead of clipping the card) */
 .full-row-2 {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   min-height: 0;
   display: flex;
   margin-top: var(--s4);
@@ -77,8 +77,8 @@
 .selected-collection { width: 100%; }
 
 @media (max-width: 640px) {
-  :host { height: auto; }
-  .collection-view { height: auto; }
+  :host { min-height: 0; }
+  .collection-view { min-height: 0; }
   .collection-controls {
     justify-content: flex-start;
   }
