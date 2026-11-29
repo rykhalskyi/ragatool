@@ -60,7 +60,7 @@
             }
           </div>
           <form [formGroup]="queryForm" (ngSubmit)="onQuerySubmit()" class="query-form">
-            <mat-form-field appearance="outline" class="query-input-field">
+            <mat-form-field appearance="outline" class="query-input-field" subscriptSizing="dynamic">
               <mat-label>Your query</mat-label>
               <input matInput formControlName="query" placeholder="Type your query here" [attr.data-testid]="TestIds.queryInput">
             </mat-form-field>

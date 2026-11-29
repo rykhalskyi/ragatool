@@ -10,7 +10,7 @@
   </header>
 
   <form class="import-controls" [formGroup]="importForm">
-    <mat-form-field appearance="outline" class="import-control">
+    <mat-form-field appearance="outline" class="import-control" subscriptSizing="dynamic">
       <mat-label>Import type</mat-label>
       <mat-select formControlName="importType"
                   [compareWith]="compareImportTypes"
