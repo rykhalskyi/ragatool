@@ -1,59 +1,68 @@
-import pytest
-from fastapi.testclient import TestClient
-from unittest.mock import patch, AsyncMock
-from app.main import app
-from app.schemas.mcp import Message
-from datetime import datetime
 import asyncio
+from datetime import datetime
 
-client = TestClient(app)
+import pytest
 
-@pytest.fixture
-def mock_asyncio_to_thread():
-    with patch('app.routers.logs.asyncio.to_thread') as mock:
-        yield mock
+from app.routers.logs import event_generator
+from app.schemas.mcp import Message
+
+
+class _FakeRequest:
+    async def is_disconnected(self) -> bool:
+        return False
+
+
+class _FakeHub:
+    def __init__(self, queue: asyncio.Queue):
+        self.queue = queue
+        self.unregistered = None
+
+    def register_client(self):
+        return self.queue
+
+    def unregister_client(self, q):
+        self.unregistered = q
+
+
+def _message(index: int) -> Message:
+    return Message(
+        id=f"test-uuid-{index}",
+        timestamp=datetime.now(),
+        collectionId=f"col{index}",
+        collectionName=f"Collection {index}",
+        topic="LOG",
+        message=f"Test log message {index}",
+    )
+
 
 @pytest.mark.asyncio
-async def test_sse_stream(mock_asyncio_to_thread):
-    test_message_1 = Message(
-        id="test-uuid-1",
-        timestamp=datetime.now(),
-        collectionId="col1",
-        collectionName="Collection 1",
-        topic="LOG",
-        message="Test log message 1"
-    )
-    test_message_2 = Message(
-        id="test-uuid-2",
-        timestamp=datetime.now(),
-        collectionId="col2",
-        collectionName="Collection 2",
-        topic="LOG",
-        message="Test log message 2"
-    )
+async def test_event_generator_streams_messages_and_unregisters():
+    queue: asyncio.Queue = asyncio.Queue()
+    first = _message(1)
+    second = _message(2)
+    await queue.put(first)
+    await queue.put(second)
 
-    # Configure the mock to return messages directly
-    mock_asyncio_to_thread.side_effect = [test_message_1, test_message_2]
+    hub = _FakeHub(queue)
+    stream = event_generator(_FakeRequest(), hub)
 
-    response = client.get("/logs/stream")
-    
-    # Read events from the response
-    received_events_raw_chunks = []
-    async for chunk in response.aiter_bytes():
-        received_events_raw_chunks.append(chunk.decode())
-        if len(received_events_raw_chunks) == 1: # We expect one chunk containing both messages
-            break
+    assert await stream.__anext__() == f"data: {first.model_dump_json()}\n\n"
+    assert await stream.__anext__() == f"data: {second.model_dump_json()}\n\n"
 
-    # Manually parse the SSE events from the raw chunks
-    parsed_events = []
-    for raw_chunk in received_events_raw_chunks:
-        # Split by the SSE delimiter and filter out empty strings
-        events_in_chunk = [event for event in raw_chunk.split('\n\n') if event.strip()]
-        parsed_events.extend(events_in_chunk)
+    await stream.aclose()
+    assert hub.unregistered is queue
 
-    assert len(parsed_events) == 2
-    assert parsed_events[0] == f"data: {test_message_1.model_dump_json()}" # No trailing \n\n
-    assert parsed_events[1] == f"data: {test_message_2.model_dump_json()}" # No trailing \n\n
 
-    mock_asyncio_to_thread.assert_called()
+@pytest.mark.asyncio
+async def test_event_generator_sends_keepalive_when_idle(monkeypatch):
+    import app.routers.logs as logs
 
+    monkeypatch.setattr(logs, "KEEPALIVE_SECONDS", 0.01)
+
+    hub = _FakeHub(asyncio.Queue())
+    stream = event_generator(_FakeRequest(), hub)
+
+    assert await stream.__anext__() == ": keep-alive\n\n"
+
+    await stream.aclose()
+    assert hub.unregistered is hub.queue

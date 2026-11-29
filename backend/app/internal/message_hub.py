@@ -1,4 +1,5 @@
 from sqlite3 import Connection
+import asyncio
 import threading
 import uuid
 from app.crud import crud_log
@@ -10,30 +11,39 @@ from datetime import datetime
 class MessageHub:
     def __init__(self, db:Connection):
         self.incoming_message_queue = queue.Queue()
+        # Each entry is (event_loop, asyncio.Queue) for one streaming client.
         self.clients = set()
+        self._clients_lock = threading.Lock()
         self.db = db
         self.id = uuid.uuid4()
         print('MH: create', self.id)
 
     def register_client(self):
         print('MH: add client')
-        q = queue.Queue()
-        self.clients.add(q)
+        loop = asyncio.get_running_loop()
+        q = asyncio.Queue()
+        with self._clients_lock:
+            self.clients.add((loop, q))
         return q
     
     def unregister_client(self, q):
         print('MH: unregister client')
-        self.clients.discard(q)
+        with self._clients_lock:
+            self.clients = {client for client in self.clients if client[1] is not q}
 
     def broadcast_loop(self):
         print('MH: Starting broadcast loop')
         while True:
             msg = self.incoming_message_queue.get()
-            # send to all clients
-            for q in list(self.clients):
+            # Hand the message to each client's event loop. The broadcaster runs
+            # in its own thread, so scheduling on the loop must be thread-safe.
+            with self._clients_lock:
+                clients = list(self.clients)
+            for loop, q in clients:
                 try:
-                    q.put(msg)
-                except:
+                    loop.call_soon_threadsafe(q.put_nowait, msg)
+                except RuntimeError:
+                    # The client's event loop is already closed.
                     pass
 
     def send_task_message(self, message:str):
