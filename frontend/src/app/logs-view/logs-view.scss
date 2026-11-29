@@ -58,22 +58,45 @@
   min-width: 0;
 }
 
+/* The base .log-item rule is a flex row; a details element needs block flow
+   so the report body sits underneath the summary in a single column. */
+.log-group {
+  display: block;
+}
+
 .log-group summary {
   cursor: pointer;
+  list-style: none;
   display: flex;
   gap: 10px;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
+  padding: 8px 12px;
+  margin: -8px -12px;
+  border-radius: var(--r-sm);
+  transition: background-color var(--m-in) var(--ease);
 }
-.log-group summary::marker { color: var(--muted); }
+.log-group summary:hover { background: var(--surface-3); }
+.log-group summary::marker { content: ''; }
+.log-group summary::-webkit-details-marker { display: none; }
+
+.log-chevron {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform var(--m-in) var(--ease);
+}
+.log-group[open] .log-chevron { transform: rotate(180deg); }
 
 .log-group-body {
-  margin: 8px 12px 10px;
+  display: block;
+  margin: 10px 0 2px;
   background: transparent;
   border: 0;
   padding: 0;
   font-size: 12.5px;
   color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .log-empty {

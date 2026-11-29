@@ -10,7 +10,8 @@
     @for (log of logs; track log.id) {
       @if (isCrawlReport(log)) {
         <details class="log-item log-group" [attr.data-testid]="TestIds.logItem">
-          <summary>
+          <summary title="Click to expand the crawl report">
+            <mat-icon class="log-chevron">expand_more</mat-icon>
             <span class="log-time mono">{{ log.timestamp }}</span>
             <span class="log-topic">{{ log.topic }}</span>
             <span class="log-message">{{ crawlReportSummary(log) }}</span>
