@@ -109,7 +109,7 @@ test('Dracula_2 Popups Scenario', async ({ page }) => {
     await page.getByTestId(TestIds.previewDialogImportButton).click();
 
     // Verify import completed and chunks were created
-    await expect(page.getByTestId(TestIds.chunkCountText)).toContainText('Count: 6', {
+    await expect(page.getByTestId(TestIds.chunkCountText)).toHaveText('6', {
       timeout: 120000,
     });
   });

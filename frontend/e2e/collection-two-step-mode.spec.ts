@@ -87,7 +87,7 @@ test('2-step import Dracula collection', async ({ page }) => {
     // click 'Import' in preview dialog
     await page.getByTestId(TestIds.previewDialogImportButton).click();
 
-    await expect(page.getByTestId(TestIds.chunkCountText)).toContainText('Count: 4', { timeout: 60000 });
+    await expect(page.getByTestId(TestIds.chunkCountText)).toHaveText('4', { timeout: 60000 });
   });
 
   await test.step('2. Edit Dracula description', async () => {
@@ -120,7 +120,7 @@ test('2-step import Dracula collection', async ({ page }) => {
     await step2Button.click();
     await page.getByTestId(TestIds.previewDialogImportButton).click();
 
-    await expect(page.getByTestId(TestIds.chunkCountText)).toContainText('Count: 15', { timeout: 60000 });
+    await expect(page.getByTestId(TestIds.chunkCountText)).toHaveText('15', { timeout: 60000 });
   });
 
   await test.step('4. Rewrite Dracula description', async () => {
