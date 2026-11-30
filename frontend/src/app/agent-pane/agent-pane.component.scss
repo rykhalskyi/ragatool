@@ -155,6 +155,8 @@
 .message { display: flex; }
 .message.user { justify-content: flex-end; }
 .message.assistant { justify-content: flex-start; }
+.message.tool { justify-content: flex-start; }
+.message.tool .tool-call { width: 100%; max-width: 88%; }
 
 .message .bubble {
   max-width: 88%;
@@ -204,6 +206,16 @@
   font-weight: 500;
 }
 .tool-status.error { color: var(--danger); }
+.tool-status.running { color: var(--warn); }
+.tool-chevron {
+  margin-left: auto;
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: transform 120ms ease;
+}
+.tool-call[open] .tool-chevron { transform: rotate(180deg); }
 .tool-body { padding: 0 10px 10px; }
 .tool-label {
   margin: 8px 0 4px;

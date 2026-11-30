@@ -98,6 +98,7 @@
                       <span class="tool-status" [class.error]="tool.status === 'error'">
                         {{ tool.status }}
                       </span>
+                      <mat-icon class="tool-chevron">expand_more</mat-icon>
                     </summary>
                     <div class="tool-body">
                       <div class="tool-label">Arguments</div>
@@ -121,6 +122,29 @@
             <div class="answer-text">{{ message.content }}</div>
           </div>
         </div>
+      } @else if (message.role === 'tool') {
+        @if (message.toolCall; as tool) {
+          <details class="tool-call live"
+                   [attr.data-testid]="TestIds.agentToolCall">
+            <summary>
+              <span class="tool-name">{{ tool.name }}</span>
+              <span class="tool-status"
+                    [class.error]="tool.status === 'error'"
+                    [class.running]="tool.status === 'running'">
+                {{ tool.status }}
+              </span>
+              <mat-icon class="tool-chevron">expand_more</mat-icon>
+            </summary>
+            <div class="tool-body">
+              <div class="tool-label">Arguments</div>
+              <pre>{{ formatArguments(tool.arguments) }}</pre>
+              @if (tool.status !== 'running') {
+                <div class="tool-label">Result</div>
+                <pre>{{ tool.result_preview }}</pre>
+              }
+            </div>
+          </details>
+        }
       } @else {
         <div class="notice" [class.error]="message.role === 'error'"
              [attr.data-testid]="TestIds.agentNotice">

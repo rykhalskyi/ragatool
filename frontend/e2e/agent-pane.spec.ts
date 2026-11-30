@@ -22,28 +22,43 @@ async function mockAgentApi(page: Page, profiles = [profile]) {
   const requests: Record<string, unknown>[] = [];
 
   await page.route('**/agent/profiles', (route) => route.fulfill({ json: profiles }));
-  await page.route('**/agent/chat', async (route) => {
+  await page.route('**/agent/chat/stream', async (route) => {
     const body = route.request().postDataJSON() as Record<string, unknown>;
     requests.push(body);
     const wantsTool = String(body['message']).includes('tool');
-    await route.fulfill({
-      json: {
+    const events: Record<string, unknown>[] = [
+      { type: 'start', model: 'mock-model' },
+      ...(wantsTool
+        ? [
+            {
+              type: 'tool_call',
+              id: 'call-1',
+              name: 'query_collection',
+              arguments: { collection_name: 'books', query_text: 'dune' },
+              status: 'running',
+            },
+            {
+              type: 'tool_result',
+              id: 'call-1',
+              name: 'query_collection',
+              status: 'success',
+              result_preview: '{"status": "success", "results": []}',
+            },
+          ]
+        : []),
+      {
+        type: 'answer',
         message: wantsTool ? 'I found supporting passages.' : 'A concise answer.',
         model: 'mock-model',
-        tool_calls: wantsTool
-          ? [
-              {
-                id: 'call-1',
-                name: 'query_collection',
-                arguments: { collection_name: 'books', query_text: 'dune' },
-                status: 'success',
-                result_preview: '{"status": "success", "results": []}',
-              },
-            ]
-          : [],
         usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
         warnings: [],
       },
+      { type: 'done' },
+    ];
+    await route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+      body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(''),
     });
   });
 
@@ -84,6 +99,25 @@ test('opens the pane, sends a message, and shows tool calls', async ({ page }) =
   await expect(page.getByTestId(TestIds.agentToolCall)).toBeVisible();
   await expect(page.getByTestId(TestIds.agentToolCall)).toContainText('query_collection');
   expect(requests).toHaveLength(2);
+});
+
+test('renders streamed tool calls separately from the answer', async ({ page }) => {
+  await mockAgentApi(page);
+
+  await page.goto('/collection');
+  await openAgentPane(page);
+
+  await page.getByTestId(TestIds.agentComposer).fill('Use a tool please');
+  await page.getByTestId(TestIds.agentSendButton).click();
+
+  const toolCall = page.getByTestId(TestIds.agentToolCall);
+  await expect(toolCall).toBeVisible();
+  await expect(toolCall).toContainText('query_collection');
+  await expect(toolCall).toContainText('success');
+
+  const answer = page.getByTestId(TestIds.agentAssistantMessage);
+  await expect(answer).toContainText('I found supporting passages.');
+  await expect(answer.getByTestId(TestIds.agentToolCall)).toHaveCount(0);
 });
 
 test('keeps history across chats, reloads, and hide/show', async ({ page }) => {

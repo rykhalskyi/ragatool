@@ -71,11 +71,7 @@ export class SelectedCollectionComponent implements OnInit, OnDestroy {
         if (collectionId) {
           this.activeType = 'collection';
           this.selectedId = collectionId;
-          this.fetchCollection(collectionId);
-          CollectionsService.readCollectionDetailsCollectionsCollectionIdDetailsGet(collectionId)
-            .then(res => this.collectionDetails.set(res));
-          FilesService.readFilesFilesCollectionIdGet(collectionId)
-            .then(res => this.collectionFiles.set(res));
+          this.loadCollection(collectionId);
         } else {
           this.activeType = null;
           this.selectedId = null;
@@ -99,11 +95,34 @@ export class SelectedCollectionComponent implements OnInit, OnDestroy {
     }
   }
 
+  private async loadCollection(collectionId: string): Promise<void> {
+    await this.fetchCollection(collectionId);
+
+    CollectionsService.readCollectionDetailsCollectionsCollectionIdDetailsGet(collectionId)
+      .then(res => {
+        if (this.selectedId === collectionId) {
+          this.collectionDetails.set(res);
+        }
+      });
+    FilesService.readFilesFilesCollectionIdGet(collectionId)
+      .then(res => {
+        if (this.selectedId === collectionId) {
+          this.collectionFiles.set(res);
+        }
+      });
+  }
+
   async fetchCollection(collectionId: string): Promise<void> {
     try {
       const collection = await CollectionsService.readCollectionCollectionsCollectionIdGet(collectionId);
 
-       this.collection = {
+      // Ignore responses for a collection that is no longer selected, so a
+      // slow request cannot overwrite the context of a newer selection.
+      if (this.selectedId !== collectionId) {
+        return;
+      }
+
+      this.collection = {
         ...collection,
         saved: collection.import_type !== 'NONE',
       };

@@ -12,6 +12,7 @@ import { Subscription } from 'rxjs';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
 import { MatTooltipModule } from '@angular/material/tooltip'; // Import MatTooltipModule
 import { TestIds } from '../testing/test-ids';
+import { CurrentCollectionService } from '../agent-pane/current-collection.service';
 
 @UntilDestroy()
 @Component({
@@ -35,7 +36,8 @@ export class CollectionsListComponent implements OnInit, OnDestroy {
   private refreshSubscription: Subscription;
 
   constructor(private router: Router,
-    private collectionRefreshService: CollectionRefreshService
+    private collectionRefreshService: CollectionRefreshService,
+    private currentCollectionService: CurrentCollectionService
   ) {
     this.refreshSubscription = this.collectionRefreshService.refreshNeeded$
     .pipe(untilDestroyed(this))
@@ -63,9 +65,14 @@ export class CollectionsListComponent implements OnInit, OnDestroy {
     }
   }
 
-  selectCollection(collectionId: string): void {
-
-    this.router.navigate(['/collection', collectionId]);
+  selectCollection(collection: Collection): void {
+    // Set the agent context from the already-loaded list item so a message
+    // sent right after clicking uses this collection, not the previous one.
+    this.currentCollectionService.set({
+      id: collection.id,
+      name: collection.name,
+    });
+    this.router.navigate(['/collection', collection.id]);
   }
 
   isActive(collectionId: string): boolean {

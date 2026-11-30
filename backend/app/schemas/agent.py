@@ -133,6 +133,7 @@ class AgentChatHistoryMessage(BaseModel):
 class AgentChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=20_000)
     history: list[AgentChatHistoryMessage] = Field(default_factory=list, max_length=40)
+    collection_id: Optional[str] = Field(default=None, max_length=512)
     collection_name: Optional[str] = Field(default=None, max_length=512)
 
     @field_validator("message")
@@ -140,9 +141,9 @@ class AgentChatRequest(BaseModel):
     def _valid_message(cls, value: str) -> str:
         return _strip_not_blank(value, "message")
 
-    @field_validator("collection_name")
+    @field_validator("collection_id", "collection_name")
     @classmethod
-    def _valid_collection_name(cls, value: Optional[str]) -> Optional[str]:
+    def _trim_optional(cls, value: Optional[str]) -> Optional[str]:
         if value is None:
             return None
         trimmed = value.strip()
@@ -168,4 +169,22 @@ class AgentChatResponse(BaseModel):
     model: str
     tool_calls: list[AgentToolCallOut] = Field(default_factory=list)
     usage: AgentUsage = Field(default_factory=AgentUsage)
+    warnings: list[str] = Field(default_factory=list)
+
+
+AgentStreamEventType = Literal[
+    "start", "tool_call", "tool_result", "answer", "done", "error"
+]
+
+
+class AgentStreamEvent(BaseModel):
+    type: AgentStreamEventType
+    id: Optional[str] = None
+    name: Optional[str] = None
+    arguments: Any = None
+    status: Optional[str] = None
+    result_preview: Optional[str] = None
+    message: Optional[str] = None
+    model: Optional[str] = None
+    usage: Optional[AgentUsage] = None
     warnings: list[str] = Field(default_factory=list)

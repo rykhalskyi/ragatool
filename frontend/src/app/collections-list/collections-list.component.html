@@ -15,7 +15,7 @@
         <button type="button"
                 class="rail-item"
                 [class.active]="isActive(collection.id)"
-                (click)="selectCollection(collection.id)"
+                (click)="selectCollection(collection)"
                 [attr.data-testid]="TestIds.collectionItem + '-' + collection.name">
           <span class="status-dot"
                 [class.enabled]="collection.enabled"

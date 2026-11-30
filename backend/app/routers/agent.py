@@ -1,7 +1,9 @@
+import asyncio
 from sqlite3 import Connection
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import StreamingResponse
 
 from app.dependencies import get_db
 from app.internal.agent import llm_client, profiles, service
@@ -10,6 +12,7 @@ from app.internal.rate_limit import SlidingWindowRateLimiter
 from app.schemas.agent import (
     AgentChatRequest,
     AgentChatResponse,
+    AgentStreamEvent,
     LlmProfileActivate,
     LlmProfileCreate,
     LlmProfileOut,
@@ -22,6 +25,7 @@ router = APIRouter()
 
 _CHAT_LIMITER = SlidingWindowRateLimiter(max_events=30, window_seconds=60)
 _PROFILE_TEST_LIMITER = SlidingWindowRateLimiter(max_events=60, window_seconds=60)
+STREAM_KEEPALIVE_SECONDS = 15.0
 
 
 def _rate_limit_key(request: Request) -> str:
@@ -142,3 +146,60 @@ async def chat(
         else:
             status_code = 502
         raise HTTPException(status_code=status_code, detail=str(exc))
+
+
+async def _sse_event_stream(
+    events, request: Request
+):
+    """Relay agent events as Server-Sent Events with periodic keep-alives.
+
+    The agent generator is pumped into a queue so a keep-alive timeout never
+    cancels the in-flight generator (which would abort a running tool call).
+    """
+    queue: asyncio.Queue[AgentStreamEvent | None] = asyncio.Queue()
+
+    async def pump() -> None:
+        try:
+            async for event in events:
+                await queue.put(event)
+        finally:
+            await queue.put(None)
+
+    pump_task = asyncio.create_task(pump())
+    try:
+        while True:
+            if await request.is_disconnected():
+                break
+            try:
+                event = await asyncio.wait_for(
+                    queue.get(), timeout=STREAM_KEEPALIVE_SECONDS
+                )
+            except asyncio.TimeoutError:
+                yield ": keep-alive\n\n"
+                continue
+            if event is None:
+                break
+            yield f"data: {event.model_dump_json()}\n\n"
+    finally:
+        pump_task.cancel()
+        try:
+            await pump_task
+        except (asyncio.CancelledError, Exception):  # noqa: BLE001
+            pass
+        try:
+            await events.aclose()
+        except Exception:  # noqa: BLE001
+            pass
+
+
+@router.post("/chat/stream")
+async def chat_stream(
+    payload: AgentChatRequest, request: Request, db: Connection = Depends(get_db)
+):
+    _enforce_rate_limit(
+        _CHAT_LIMITER, request, "Too many agent requests. Try again shortly."
+    )
+    return StreamingResponse(
+        _sse_event_stream(service.run_chat_stream(db, payload), request),
+        media_type="text/event-stream",
+    )
