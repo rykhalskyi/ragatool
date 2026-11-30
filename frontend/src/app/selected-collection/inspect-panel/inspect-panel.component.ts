@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Inject, Input, Optional, Output, signal, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, signal, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,11 +16,10 @@ interface ChatMessage {
 }
 
 @Component({
-  selector: 'app-inspect-dialog',
+  selector: 'app-inspect-panel',
   standalone: true,
   imports: [
     CommonModule,
-    MatDialogModule,
     MatButtonModule,
     MatListModule,
     ReactiveFormsModule,
@@ -30,11 +28,11 @@ interface ChatMessage {
     MatTabsModule,
     MatIconModule
   ],
-  templateUrl: './inspect-dialog.component.html',
-  styleUrls: ['./inspect-dialog.component.scss'],
+  templateUrl: './inspect-panel.component.html',
+  styleUrls: ['./inspect-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InspectDialogComponent implements OnInit {
+export class InspectPanelComponent implements OnInit {
   protected readonly TestIds = TestIds;
 
   @Input() collectionId: string | undefined;
@@ -57,14 +55,12 @@ export class InspectDialogComponent implements OnInit {
   private page = 1; // Display one chunk at a time
 
   constructor(
-    @Optional() public dialogRef: MatDialogRef<InspectDialogComponent>,
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: { collectionId: string } | null,
     private cdr: ChangeDetectorRef,
     private formBuilder: FormBuilder // Inject FormBuilder
   ) {}
 
   get resolvedCollectionId(): string {
-    return this.collectionId ?? this.data?.collectionId ?? '';
+    return this.collectionId ?? '';
   }
 
   ngOnInit(): void {
@@ -84,7 +80,6 @@ export class InspectDialogComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.dialogRef?.close();
     this.closed.emit();
   }
 

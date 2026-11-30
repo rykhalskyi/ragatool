@@ -51,7 +51,7 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 10px;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: var(--r-md);
   background: transparent;
   color: var(--ink);
@@ -59,16 +59,13 @@
   text-align: left;
   cursor: pointer;
   transition: background-color var(--m-in) var(--ease),
-              border-color var(--m-in) var(--ease);
+              color var(--m-in) var(--ease);
 }
 .rail-item:hover {
-  background: var(--surface);
-  border-color: var(--line);
+  background: var(--surface-3);
 }
 .rail-item.active {
-  background: var(--surface);
-  border-color: var(--line);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--surface-3);
 }
 .rail-item:focus-visible {
   outline: 2px solid var(--focus);

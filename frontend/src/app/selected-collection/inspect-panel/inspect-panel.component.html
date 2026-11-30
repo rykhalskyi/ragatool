@@ -1,12 +1,12 @@
 <section class="inspect-panel">
   <div class="panel-header">
-    <h2 [attr.data-testid]="TestIds.inspectDialogTitle">Inspect Collection: {{ resolvedCollectionId }}</h2>
+    <h2 [attr.data-testid]="TestIds.inspectPanelTitle">Inspect Collection: {{ resolvedCollectionId }}</h2>
     <button mat-icon-button type="button" aria-label="Close inspect"
             (click)="onCancel()" [attr.data-testid]="TestIds.inspectCloseButton">
       <mat-icon>close</mat-icon>
     </button>
   </div>
-  <div class="dialog-content">
+  <div class="panel-body">
     <mat-tab-group animationDuration="0ms">
       <mat-tab label="Inspect">
         <ng-template mat-tab-label>

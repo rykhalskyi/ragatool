@@ -71,6 +71,7 @@ h1 {
   color: var(--ink);
   background: var(--surface);
   border-color: var(--line);
+  box-shadow: var(--shadow-tab);
 }
 .tab-button:focus-visible {
   outline: 2px solid var(--focus);

@@ -62,9 +62,9 @@
     (summaryRequested)="openSummaryPanel()"></app-collection-details>
 
   @if (showInspect() && collection) {
-    <app-inspect-dialog
+    <app-inspect-panel
       [collectionId]="collection.id"
-      (closed)="closeInspectPanel()"></app-inspect-dialog>
+      (closed)="closeInspectPanel()"></app-inspect-panel>
   }
 
   @if (showSummary() && collection) {

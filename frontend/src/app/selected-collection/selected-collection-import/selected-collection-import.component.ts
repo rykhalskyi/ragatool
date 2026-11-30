@@ -25,7 +25,7 @@ import { CollectionDetails, CollectionsService, FileImportSettings, FilesService
 import { TaskCenterService } from '../../task-center/task-center.service';
 import { SettingsService } from '../../settings.service';
 import { PreviewPanelComponent } from '../preview-panel/preview-panel.component';
-import { InspectDialogComponent } from '../inspect-dialog/inspect-dialog.component';
+import { InspectPanelComponent } from '../inspect-panel/inspect-panel.component';
 import { SummaryDialogComponent } from '../summary-dialog/summary-dialog.component';
 import { CollectionRefreshService } from '../../collection-refresh.service';
 import { DeleteConfirmationDialogComponent } from '../../delete-confirmation-dialog/delete-confirmation-dialog.component';
@@ -46,7 +46,7 @@ import { TestIds } from '../../testing/test-ids';
     CollectionDetailsComponent,
     MatIconModule,
     PreviewPanelComponent,
-    InspectDialogComponent,
+    InspectPanelComponent,
     SummaryDialogComponent
   ],
   templateUrl: './selected-collection-import.component.html',

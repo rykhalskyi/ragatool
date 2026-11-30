@@ -1,7 +1,7 @@
 :host {
   display: block;
   margin-top: var(--s5);
-  --panel-body-height: clamp(320px, 52vh, 520px);
+  --panel-body-height: clamp(420px, 62vh, 660px);
 }
 
 .inspect-panel {
@@ -30,7 +30,7 @@
   white-space: nowrap;
 }
 
-.dialog-content {
+.panel-body {
   height: var(--panel-body-height);
   padding: var(--s4);
   display: flex;

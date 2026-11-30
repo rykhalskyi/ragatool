@@ -1,14 +1,14 @@
-/* Ragatool design system — tasteskill 2.5.1, light grade.
-   Dealt: graphite + safety orange, Chivo / Chivo Mono, sharp radius.
-   The mascot is the full-colour brand mark; the one action accent is orange. */
+/* Ragatool design system — ragatool layout, main skin.
+   Type: Roboto. Palette: navy ink, azure-blue highlights, purple primary accent.
+   Soft rounded cards with light shadows; amber filled action buttons. */
 
 :root {
   color-scheme: light;
 
   /* type */
-  --font-display: "Chivo", system-ui, sans-serif;
-  --font-text: "Chivo", system-ui, sans-serif;
-  --font-mono: "Chivo Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* palette */
   --bg: #f5f7fb;
@@ -17,30 +17,37 @@
   --surface-3: #edf2f8;
   --ink: #14324f;
   --muted: #5b6b7b;
-  --line: rgba(20, 50, 79, 0.14);
-  --line-strong: rgba(20, 50, 79, 0.26);
+  --line: #e7edf4;
+  --line-strong: #dbe3ec;
   --accent: #005cbb;
   --accent-ink: #ffffff;
   --accent-strong: #00458f;
-  /* filled buttons: amber from the original accent, navy label for contrast */
+  /* filled buttons: amber accent from main's deeppurple-amber theme */
   --btn-bg: #ffd740;
   --btn-ink: #000000;
   --btn-border: #d9b300;
+  --legacy-purple: #673ab7;
+  --legacy-indigo: #3f51b5;
   --mark-tile: #f1e7d2;
   --focus: #005cbb;
 
   /* functional state only (always with text + icon) */
   --ok: #1e6b34;
-  --warn: #8a4b00;
-  --danger: #a12622;
+  --warn: #6d5200;
+  --danger: #b3261e;
   --info: #005cbb;
+
+  /* soft card shadows (main look) */
+  --shadow-card: 0 8px 30px rgba(20, 40, 70, 0.08);
+  --shadow-raised: 0 18px 50px rgba(20, 40, 70, 0.16);
+  --shadow-tab: 0 2px 10px rgba(20, 50, 79, 0.14);
 
   /* spacing 4..128 */
   --s1: 4px;  --s2: 8px;  --s3: 12px; --s4: 16px;
   --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
 
-  /* radius: sharp */
-  --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-btn: 6px;
+  /* radius: soft, main-style rounding */
+  --r-sm: 8px; --r-md: 10px; --r-lg: 12px; --r-btn: 8px;
 
   /* type scale */
   --t-h1: 32px; --t-h2: 24px; --t-h3: 20px; --t-lead: 18px;
@@ -64,13 +71,13 @@
   --mat-sys-on-primary-container: #00458f;
   --mat-sys-secondary: #565e71;
   --mat-sys-on-secondary: #ffffff;
-  --mat-sys-secondary-container: #edf2f8;
+  --mat-sys-secondary-container: #dae2f9;
   --mat-sys-on-secondary-container: #14324f;
-  --mat-sys-tertiary: #14324f;
+  --mat-sys-tertiary: #673ab7;
   --mat-sys-on-tertiary: #ffffff;
-  --mat-sys-tertiary-container: #edf2f8;
-  --mat-sys-on-tertiary-container: #14324f;
-  --mat-sys-error: #a12622;
+  --mat-sys-tertiary-container: #ede7f6;
+  --mat-sys-on-tertiary-container: #311b92;
+  --mat-sys-error: #b3261e;
   --mat-sys-on-error: #ffffff;
   --mat-sys-error-container: #fdecea;
   --mat-sys-on-error-container: #410e0b;
@@ -95,7 +102,7 @@
   --mat-sys-corner-large: 8px;
   --mat-sys-corner-extra-large: 12px;
 
-  /* Material typography → Chivo (buttons, labels, tabs, dialogs all match captions) */
+  /* Material typography → Roboto (buttons, labels, tabs, dialogs all match) */
   --mat-sys-display-large-font: var(--font-display);
   --mat-sys-display-medium-font: var(--font-display);
   --mat-sys-display-small-font: var(--font-display);
@@ -235,8 +242,19 @@ hr { border: 0; border-top: 1px solid var(--line); }
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   padding: var(--s5);
+  box-shadow: var(--shadow-card);
 }
 .card + .card { margin-top: var(--s4); }
+
+/* main-style soft shadows on the remaining bespoke surfaces */
+.panel,
+.table-card,
+.profile-card,
+.preview-panel,
+.inspect-panel,
+.summary-panel {
+  box-shadow: var(--shadow-card);
+}
 
 .muted { color: var(--muted); }
 .mono { font-family: var(--font-mono); }
@@ -304,7 +322,7 @@ hr { border: 0; border-top: 1px solid var(--line); }
   letter-spacing: 0;
   font-family: var(--font-text);
   font-weight: 500;
-  font-size: 15px;
+  font-size: 14px;
   transition: background-color var(--m-in) var(--ease),
               border-color var(--m-in) var(--ease),
               color var(--m-in) var(--ease),
@@ -390,7 +408,7 @@ hr { border: 0; border-top: 1px solid var(--line); }
   background: var(--surface) !important;
   border: 1px solid var(--line);
   border-radius: var(--r-lg) !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-raised) !important;
 }
 
 .mat-mdc-dialog-container .mdc-dialog__surface {

@@ -144,7 +144,7 @@ test('Dracula_2 Popups Scenario', async ({ page }) => {
 
     // 2. Open Inspect Dialog
     await page.getByTestId(TestIds.inspectButton).click();
-    await expect(page.getByTestId(TestIds.inspectDialogTitle)).toBeVisible();
+    await expect(page.getByTestId(TestIds.inspectPanelTitle)).toBeVisible();
 
     // 3. Navigation in Inspect Tab
     await expect(page.getByText('Jonathan Harker travels to Transylvania')).toBeVisible();
@@ -176,7 +176,7 @@ test('Dracula_2 Popups Scenario', async ({ page }) => {
 
     // 7. Close Dialog
     await page.getByTestId(TestIds.inspectCloseButton).click();
-    await expect(page.getByTestId(TestIds.inspectDialogTitle)).not.toBeVisible();
+    await expect(page.getByTestId(TestIds.inspectPanelTitle)).not.toBeVisible();
   });
 
   await test.step('4. Delete collection', async () => {

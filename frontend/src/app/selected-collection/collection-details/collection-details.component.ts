@@ -26,7 +26,7 @@ export class CollectionDetailsComponent implements OnChanges{
     this.canInspect.set(!!this.collectionDetails?.id && count > 0);
   }
 
-  openInspectDialog(): void {
+  openInspectPanel(): void {
     if (this.canInspect()) {
       this.inspectRequested.emit();
     }
