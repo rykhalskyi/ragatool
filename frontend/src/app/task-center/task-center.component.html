@@ -1,20 +1,25 @@
 <div class="list">
-  @for (task of tasks; track tasks) {
+  @if (tasks.length === 0) {
+    <div class="tc-empty">No running tasks.</div>
+  } @else {
+    @for (task of tasks; track task.id) {
       <div class="item">
-        <div>
-          {{ task.name }}
+        <div class="item-head">
+          <span class="item-name">{{ task.name }}</span>
+          <span class="status-pill"
+                [class.is-ok]="task.status === 'RUNNING'"
+                [class.is-warn]="task.status === 'CANCELLING'"
+                [class.is-danger]="task.status !== 'RUNNING' && task.status !== 'CANCELLING'">
+            {{ task.status | titlecase }}
+          </span>
         </div>
-        <div class="collection">
-          Collection: {{ task.collectionId}}
-        </div>
-        <div class="status">
-            <span [ngStyle]="{'color': task.status === 'RUNNING' ? 'green' : 'red'}">
-            {{ task.status | uppercase }}
-            </span>
-          <button mat-icon-button (click)="cancelTask(task.id)" >
+        <div class="item-foot">
+          <span class="item-meta mono">Collection {{ task.collectionId }}</span>
+          <button mat-icon-button (click)="cancelTask(task.id)" aria-label="Cancel task">
             <mat-icon>cancel</mat-icon>
           </button>
         </div>
       </div>
+    }
   }
 </div>

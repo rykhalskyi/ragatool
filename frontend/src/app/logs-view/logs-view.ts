@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
 import { LogStreamService } from '../log-stream.service';
 import { UntilDestroy, untilDestroyed } from '@ngneat/until-destroy';
@@ -11,7 +12,7 @@ import { TestIds } from '@testing/test-ids';
 @Component({
   selector: 'app-logs-view',
   standalone: true,
-  imports: [CommonModule, MatListModule, MatCardModule],
+  imports: [CommonModule, MatListModule, MatCardModule, MatIconModule],
   templateUrl: './logs-view.html',
   styleUrl: './logs-view.scss'
 })

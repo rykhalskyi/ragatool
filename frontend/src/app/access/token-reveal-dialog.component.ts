@@ -30,17 +30,20 @@ import { TestIds } from '../testing/test-ids';
   styles: [
     `
       .warning {
-        color: #8a4b00;
-        background: #fff4e5;
-        border-radius: 8px;
+        color: var(--warn);
+        background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+        border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+        border-radius: var(--r-md);
         padding: 10px 12px;
       }
       .token {
         display: block;
         padding: 14px;
-        border-radius: 8px;
-        background: #f1f4f8;
-        color: #14324f;
+        border-radius: var(--r-md);
+        border: 1px solid var(--line);
+        background: var(--surface-3);
+        color: var(--ink);
+        font-family: var(--font-mono);
         font-size: 13px;
         word-break: break-all;
         user-select: all;

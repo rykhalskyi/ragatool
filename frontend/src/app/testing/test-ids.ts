@@ -133,7 +133,7 @@ export const TestIds = {
 
   // Inspect Dialog
   inspectButton: 'inspect-button',
-  inspectDialogTitle: 'inspect-dialog-title',
+  inspectPanelTitle: 'inspect-panel-title',
   inspectTab: 'inspect-tab',
   queryTab: 'query-tab',
   inspectPrevButton: 'inspect-prev-button',

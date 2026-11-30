@@ -1,22 +1,39 @@
-<mat-list>
-    @for (collection of collections; track collection.id) {
-        <mat-list-item (click)="selectCollection(collection.id)" [attr.data-testid]="TestIds.collectionItem + '-' + collection.name">
-            
-                
-                <!-- Visual marker for enabled/disabled state -->
-                <span matListItemTitle mat-line>
-                    <span
-                        class="collection-status-marker"
-                        [ngClass]="{
-                            'enabled': collection.enabled,
-                            'disabled': !collection.enabled
-                        }"
-                        [matTooltip]="collection.enabled ? 'Enabled' : 'Disabled'">
-                    </span> 
-                
-                    {{collection.name}}
-                </span>
+<div class="rail">
+  <header class="rail-header">
+    <h2>Collections</h2>
+    <span class="rail-count">{{ collections.length }}</span>
+  </header>
 
-        </mat-list-item>
-    }
-</mat-list>
+  @if (collections.length === 0) {
+    <div class="rail-empty">
+      <p class="rail-empty-title">No collections yet</p>
+      <p class="muted">Add one from the top bar, then import a file or a URL.</p>
+    </div>
+  } @else {
+    <nav class="rail-list" aria-label="Collections">
+      @for (collection of collections; track collection.id) {
+        <button type="button"
+                class="rail-item"
+                [class.active]="isActive(collection.id)"
+                (click)="selectCollection(collection)"
+                [attr.data-testid]="TestIds.collectionItem + '-' + collection.name">
+          <span class="status-dot"
+                [class.enabled]="collection.enabled"
+                [class.disabled]="!collection.enabled"
+                [attr.aria-label]="collection.enabled ? 'Enabled' : 'Disabled'"
+                [matTooltip]="collection.enabled ? 'Enabled' : 'Disabled'"></span>
+          <span class="rail-text">
+            <span class="rail-name">{{ collection.name }}</span>
+            @if (collection.description) {
+              <span class="rail-sub">{{ collection.description }}</span>
+            } @else if (collection.model) {
+              <span class="rail-sub mono">{{ collection.model }}</span>
+            } @else if (!collection.enabled) {
+              <span class="rail-sub">Disabled</span>
+            }
+          </span>
+        </button>
+      }
+    </nav>
+  }
+</div>

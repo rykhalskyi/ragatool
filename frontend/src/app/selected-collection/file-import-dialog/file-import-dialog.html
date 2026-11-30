@@ -1,74 +1,62 @@
-<div class="container-margin">
-  @if (data.twoStepImport) {
-    <h1 mat-dialog-title>1. Load File to {{ data.collectionName }}'s temp files</h1>
-  }
-  @else{
-    <h1 mat-dialog-title>Import File to {{ data.collectionName }}</h1>
-  }
-  
+<div class="container-margin dialog">
+  <h2 mat-dialog-title>Import · <span class="muted">{{ data.collectionName }}</span></h2>
+
   <div mat-dialog-content>
     <form class="import-form" [formGroup]="importForm" (ngSubmit)="onImportSubmit()">
-      <div class="row1">
-        <div class="file-input-container">
-          <button mat-raised-button color="primary" type="button" (click)="fileInput.click()" 
-                  [disabled]="importForm.get('file')?.value || showProgressBar()" [attr.data-testid]="TestIds.pickFileButton">Pick File</button>
-          <input hidden type="file" #fileInput (change)="onFileSelected($event)" [accept]="fileAcceptFilter">
-          <span class="file-name">{{ selectedFileName || 'No file chosen' }}</span>
-          @if (importForm.get('file')?.hasError('required') && importForm.get('file')?.touched){
-            <mat-error>
-              File is required.
-            </mat-error>
-          }
-        </div>
+      <div class="file-row">
+        <button mat-flat-button color="primary" type="button" (click)="fileInput.click()"
+                [disabled]="importForm.get('file')?.value || showProgressBar()"
+                [attr.data-testid]="TestIds.pickFileButton">
+          <mat-icon>upload_file</mat-icon>
+          Pick file
+        </button>
+        <input hidden type="file" #fileInput (change)="onFileSelected($event)" [accept]="fileAcceptFilter">
+        <span class="file-name">{{ selectedFileName || 'No file chosen' }}</span>
+        @if (importForm.get('file')?.hasError('required') && importForm.get('file')?.touched) {
+          <mat-error>Choose a file to import.</mat-error>
+        }
       </div>
-      <div class="row2">
-        <div class="parameters">
-          <mat-form-field appearance="fill" >
-            <mat-label>Model</mat-label>
-            <input matInput formControlName="model" placeholder="Enter model name" [attr.data-testid]="TestIds.modelInput">
-            @if (importForm.get('model')?.hasError('required') && importForm.get('model')?.touched) {
-              <mat-error>
-                Model is required.
-              </mat-error>
-            }
-          </mat-form-field>
-  
-          <mat-form-field appearance="fill" >
-            <mat-label>Chunk Size</mat-label>
-            <input matInput type="number" formControlName="chunkSize" placeholder="Enter chunk size" [attr.data-testid]="TestIds.chunkSizeInput">
-            @if (importForm.get('chunkSize')?.hasError('required') && importForm.get('chunkSize')?.touched) {
-              <mat-error>
-                Chunk size is required.
-              </mat-error>
-            }
-            @if (importForm.get('chunkSize')?.hasError('min') && importForm.get('chunkSize')?.touched) {
-              <mat-error>
-                  Chunk size must be at least 1.
-              </mat-error>
-            }
-          </mat-form-field>
-  
-          <mat-form-field appearance="fill">
-            <mat-label>Chunk Overlap</mat-label>
-            <input matInput type="number" formControlName="chunkOverlap" placeholder="Enter chunk overlap" [attr.data-testid]="TestIds.chunkOverlapInput">
-            @if (importForm.get('chunkOverlap')?.hasError('required') && importForm.get('chunkOverlap')?.touched) {
-              <mat-error>
-                Chunk overlap is required.
-              </mat-error>
-            }
-            @if (importForm.get('chunkOverlap')?.hasError('min') && importForm.get('chunkOverlap')?.touched) {
-              <mat-error *ngIf="">
-               Chunk overlap must be at least 0.
-              </mat-error>
-            }
-          </mat-form-field>
-        </div>
+
+      <div class="parameters">
+        <mat-form-field appearance="outline">
+          <mat-label>Embedding model</mat-label>
+          <input matInput formControlName="model" [attr.data-testid]="TestIds.modelInput">
+          @if (importForm.get('model')?.hasError('required') && importForm.get('model')?.touched) {
+            <mat-error>Enter a model name.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Chunk size</mat-label>
+          <input matInput type="number" formControlName="chunkSize" [attr.data-testid]="TestIds.chunkSizeInput">
+          @if (importForm.get('chunkSize')?.hasError('required') && importForm.get('chunkSize')?.touched) {
+            <mat-error>Enter a chunk size.</mat-error>
+          }
+          @if (importForm.get('chunkSize')?.hasError('min') && importForm.get('chunkSize')?.touched) {
+            <mat-error>Chunk size must be at least 1.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Chunk overlap</mat-label>
+          <input matInput type="number" formControlName="chunkOverlap" [attr.data-testid]="TestIds.chunkOverlapInput">
+          @if (importForm.get('chunkOverlap')?.hasError('required') && importForm.get('chunkOverlap')?.touched) {
+            <mat-error>Enter a chunk overlap.</mat-error>
+          }
+          @if (importForm.get('chunkOverlap')?.hasError('min') && importForm.get('chunkOverlap')?.touched) {
+            <mat-error>Chunk overlap must be at least 0.</mat-error>
+          }
+        </mat-form-field>
       </div>
     </form>
   </div>
-  <div mat-dialog-actions>
+
+  <div mat-dialog-actions class="dialog-actions">
     <button mat-button (click)="onNoClick()">Cancel</button>
-    <button mat-button color="primary" [disabled]="importForm.invalid || showProgressBar()" (click)="onImportClick()" [attr.data-testid]="TestIds.importFileSubmitButton">{{ data.twoStepImport ? "Load" : "Import"}}</button>    
+    <button mat-flat-button color="primary" [disabled]="importForm.invalid || showProgressBar()"
+            (click)="onImportClick()"
+            [attr.data-testid]="TestIds.importFileSubmitButton">
+      {{ data.twoStepImport ? 'Load file' : 'Import file' }}
+    </button>
   </div>
- 
 </div>

@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, Inject, signal, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, signal, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -17,11 +16,10 @@ interface ChatMessage {
 }
 
 @Component({
-  selector: 'app-inspect-dialog',
+  selector: 'app-inspect-panel',
   standalone: true,
   imports: [
     CommonModule,
-    MatDialogModule,
     MatButtonModule,
     MatListModule,
     ReactiveFormsModule,
@@ -30,12 +28,16 @@ interface ChatMessage {
     MatTabsModule,
     MatIconModule
   ],
-  templateUrl: './inspect-dialog.component.html',
-  styleUrls: ['./inspect-dialog.component.scss'],
+  templateUrl: './inspect-panel.component.html',
+  styleUrls: ['./inspect-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InspectDialogComponent implements OnInit {
+export class InspectPanelComponent implements OnInit {
   protected readonly TestIds = TestIds;
+
+  @Input() collectionId: string | undefined;
+  @Output() closed = new EventEmitter<void>();
+
   chunk_id = signal<string>("");
   chunk = signal<string>("");
   totalPages = 0;
@@ -53,11 +55,13 @@ export class InspectDialogComponent implements OnInit {
   private page = 1; // Display one chunk at a time
 
   constructor(
-    public dialogRef: MatDialogRef<InspectDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { collectionId: string },
     private cdr: ChangeDetectorRef,
     private formBuilder: FormBuilder // Inject FormBuilder
   ) {}
+
+  get resolvedCollectionId(): string {
+    return this.collectionId ?? '';
+  }
 
   ngOnInit(): void {
     this.updateChunks().then(() => {
@@ -76,7 +80,7 @@ export class InspectDialogComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.dialogRef.close();
+    this.closed.emit();
   }
 
   onNext() {
@@ -129,7 +133,7 @@ export class InspectDialogComponent implements OnInit {
         page: this.page,
         page_size: 1
     };
-    return CollectionsService.readCollectionContentCollectionsCollectionIdContentPost(this.data.collectionId, requestBody)
+    return CollectionsService.readCollectionContentCollectionsCollectionIdContentPost(this.resolvedCollectionId, requestBody)
       .then((res: CollectionContentResponse) => {
         this.totalPages = res.total_chunks;
         this.loadedChunks[this.page-1] = res.chunks[0];
@@ -154,7 +158,7 @@ export class InspectDialogComponent implements OnInit {
     this.currentDocumentIndex = 0;
     this.queryForm.reset();
 
-    CollectionsService.queryCollectionEndpointCollectionsCollectionIdQueryGet(this.data.collectionId, userQuery)
+    CollectionsService.queryCollectionEndpointCollectionsCollectionIdQueryGet(this.resolvedCollectionId, userQuery)
       .then((response: CollectionQueryResponse) => {
 
         this.queryDocuments = response.results['documents'][0] || [];

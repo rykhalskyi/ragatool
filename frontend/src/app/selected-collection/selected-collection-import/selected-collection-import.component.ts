@@ -25,6 +25,8 @@ import { CollectionDetails, CollectionsService, FileImportSettings, FilesService
 import { TaskCenterService } from '../../task-center/task-center.service';
 import { SettingsService } from '../../settings.service';
 import { PreviewPanelComponent } from '../preview-panel/preview-panel.component';
+import { InspectPanelComponent } from '../inspect-panel/inspect-panel.component';
+import { SummaryDialogComponent } from '../summary-dialog/summary-dialog.component';
 import { CollectionRefreshService } from '../../collection-refresh.service';
 import { DeleteConfirmationDialogComponent } from '../../delete-confirmation-dialog/delete-confirmation-dialog.component';
 import { TestIds } from '../../testing/test-ids';
@@ -43,7 +45,9 @@ import { TestIds } from '../../testing/test-ids';
     MatTooltipModule,
     CollectionDetailsComponent,
     MatIconModule,
-    PreviewPanelComponent
+    PreviewPanelComponent,
+    InspectPanelComponent,
+    SummaryDialogComponent
   ],
   templateUrl: './selected-collection-import.component.html',
   styleUrl: './selected-collection-import.component.scss',
@@ -75,6 +79,8 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
   });
   twoStepImport = signal<boolean>(false);
   showPreview = signal(false);
+  showInspect = signal(false);
+  showSummary = signal(false);
   previewData = signal<{
     collectionName: string | undefined;
     collectionId: string;
@@ -144,6 +150,8 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
       // collections (not on every background refresh).
       if (previousCollectionId !== currentCollectionId) {
         this.showPreview.set(false);
+        this.showInspect.set(false);
+        this.showSummary.set(false);
         this.previewData.set(null);
       }
 
@@ -210,14 +218,14 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
     const commonData = this.getDialogData(selectedImportType);
 
     if (selectedImportType.name === 'FILE') {
-      this.dialog.open(FileImportDialog, { data: { ...commonData, twoStepImport: this.twoStepImport() } })
+      this.dialog.open(FileImportDialog, { width: '760px', maxWidth: '94vw', data: { ...commonData, twoStepImport: this.twoStepImport() } })
         .afterClosed()
         .subscribe(result => { if (result) this.handleFileImport(result, selectedImportType); });
       return;
     }
 
     if (selectedImportType.name === 'URL') {
-      this.dialog.open(UrlImportDialog, { data: {...commonData, twoStepImport: this.twoStepImport() } })
+      this.dialog.open(UrlImportDialog, { width: '800px', maxWidth: '94vw', data: {...commonData, twoStepImport: this.twoStepImport() } })
         .afterClosed()
         .subscribe(result => { if (result) this.handleUrlImport(result, selectedImportType); });
       return;
@@ -399,6 +407,8 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
       console.error('Failed to load latest collection settings for preview:', error);
     }
 
+    this.showInspect.set(false);
+    this.showSummary.set(false);
     this.previewData.set({
       collectionName,
       collectionId: collection.id,
@@ -410,6 +420,26 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
 
   closePreviewPanel(): void {
     this.showPreview.set(false);
+  }
+
+  openInspectPanel(): void {
+    this.showPreview.set(false);
+    this.showSummary.set(false);
+    this.showInspect.set(true);
+  }
+
+  closeInspectPanel(): void {
+    this.showInspect.set(false);
+  }
+
+  openSummaryPanel(): void {
+    this.showPreview.set(false);
+    this.showInspect.set(false);
+    this.showSummary.set(true);
+  }
+
+  closeSummaryPanel(): void {
+    this.showSummary.set(false);
   }
 
   async onPreviewImport(result: any): Promise<void> {
@@ -467,7 +497,7 @@ export class SelectedCollectionImportComponent implements OnInit, OnChanges{
     if (!this.collection) return;
 
     const dialogRef = this.dialog.open(DeleteConfirmationDialogComponent, {
-      data: {
+      width: '440px', maxWidth: '92vw', data: {
         title: 'Delete Files',
         message: `Are you sure you want to delete all files from collection "${this.collection.name}"?`
       },

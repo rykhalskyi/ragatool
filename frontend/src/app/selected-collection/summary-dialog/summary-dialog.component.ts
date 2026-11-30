@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Inject, OnInit, ChangeDetectorRef, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Inject, Input, OnInit, Optional, Output, ChangeDetectorRef, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -38,6 +38,10 @@ import { TestIds } from '../../testing/test-ids';
 export class SummaryDialogComponent implements OnInit {
   protected readonly TestIds = TestIds;
 
+  @Input() collectionId: string | undefined;
+  @Input() collectionName: string | undefined;
+  @Output() closed = new EventEmitter<void>();
+
   summaries: Summary[] = [];
   selectedSummary = signal<Summary | null>(null);
   isLoading = true;
@@ -48,14 +52,22 @@ export class SummaryDialogComponent implements OnInit {
   isAdding = false;
 
   constructor(
-    public dialogRef: MatDialogRef<SummaryDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { 
-        collectionName: string, 
-        collectionId: string 
-    },
+    @Optional() public dialogRef: MatDialogRef<SummaryDialogComponent>,
+    @Optional() @Inject(MAT_DIALOG_DATA) public data: {
+        collectionName: string,
+        collectionId: string
+    } | null,
     private formBuilder: FormBuilder,
     private cdr: ChangeDetectorRef
   ) {}
+
+  get resolvedCollectionId(): string {
+    return this.collectionId ?? this.data?.collectionId ?? '';
+  }
+
+  get resolvedCollectionName(): string {
+    return this.collectionName ?? this.data?.collectionName ?? '';
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -73,7 +85,7 @@ export class SummaryDialogComponent implements OnInit {
   loadSummaries(): void {
     this.isLoading = true;
     this.error = null;
-    SummariesService.listSummariesByCollectionSummariesCollectionCollectionIdGet(this.data.collectionId)
+    SummariesService.listSummariesByCollectionSummariesCollectionCollectionIdGet(this.resolvedCollectionId)
       .then((summaries: Summary[]) => {
         this.summaries = summaries;
         this.isLoading = false;
@@ -150,7 +162,7 @@ export class SummaryDialogComponent implements OnInit {
 
     if (this.isAdding) {
       SummariesService.createNewSummarySummariesPost({
-        collection_id: this.data.collectionId,
+        collection_id: this.resolvedCollectionId,
         type: formValue.type,
         summary: formValue.summary,
         metadata: metadata
@@ -188,12 +200,12 @@ export class SummaryDialogComponent implements OnInit {
 
   getLevelName(type: number): string {
     switch (type) {
-      case 0: return 'CHUNK';
-      case 1: return 'CHAPTER';
-      case 2: return 'BOOK';
+      case 0: return 'Chunk';
+      case 1: return 'Chapter';
+      case 2: return 'Book';
       case 3: return 'TOC';
-      case 4: return 'WIKI';
-      default: return 'LEVEL ' + type;
+      case 4: return 'Wiki';
+      default: return 'Level ' + type;
     }
   }
 
@@ -208,6 +220,7 @@ export class SummaryDialogComponent implements OnInit {
   }
 
   onClose(): void {
-    this.dialogRef.close();
+    this.dialogRef?.close();
+    this.closed.emit();
   }
 }

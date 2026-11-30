@@ -176,6 +176,163 @@ async def test_agent_loop_warns_and_stops_after_max_rounds(db, monkeypatch):
     assert any("tool-call limit" in warning for warning in response.warnings)
 
 
+def add_collection(db, collection_id, name):
+    db.execute(
+        "INSERT INTO collections (id, name, description, enabled) VALUES (?, ?, ?, ?)",
+        (collection_id, name, "", True),
+    )
+    db.commit()
+
+
+async def run_scoped_tool_call(db, monkeypatch, *, message, arguments):
+    executed = []
+    calls = []
+
+    async def fake_chat(profile, api_key, messages, tools):
+        calls.append(messages)
+        if len(calls) == 1:
+            return tool_call_response(arguments=arguments)
+        return final_response()
+
+    async def fake_list_tools():
+        return [{"type": "function", "function": {"name": "query_collection"}}]
+
+    async def fake_execute(name, arguments):
+        executed.append((name, arguments))
+        return {"ok": True, "content": "{}", "error": None}
+
+    monkeypatch.setattr(llm_client, "chat_completion", fake_chat)
+    monkeypatch.setattr(tool_bridge, "list_openai_tools", fake_list_tools)
+    monkeypatch.setattr(tool_bridge, "execute_tool", fake_execute)
+
+    response = await service.run_chat(
+        db,
+        AgentChatRequest(
+            message=message, collection_id="books", collection_name="Books"
+        ),
+    )
+    return response, executed, calls
+
+
+@pytest.mark.asyncio
+async def test_tool_call_is_scoped_to_selected_collection(db, monkeypatch):
+    make_profile(db)
+    add_collection(db, "books", "Books")
+    add_collection(db, "films", "Films")
+
+    response, executed, _ = await run_scoped_tool_call(
+        db,
+        monkeypatch,
+        message="What is this about?",
+        arguments='{"collection_name": "Films", "query_text": "dune"}',
+    )
+
+    assert executed == [
+        ("query_collection", {"collection_name": "Books", "query_text": "dune"})
+    ]
+    assert any("Scoped" in warning for warning in response.warnings)
+
+
+@pytest.mark.asyncio
+async def test_missing_collection_argument_uses_selected_collection(db, monkeypatch):
+    make_profile(db)
+    add_collection(db, "books", "Books")
+
+    _, executed, _ = await run_scoped_tool_call(
+        db,
+        monkeypatch,
+        message="Find the main topics",
+        arguments='{"query_text": "dune"}',
+    )
+
+    assert executed == [
+        ("query_collection", {"collection_name": "Books", "query_text": "dune"})
+    ]
+
+
+@pytest.mark.asyncio
+async def test_explicitly_named_collection_is_not_overridden(db, monkeypatch):
+    make_profile(db)
+    add_collection(db, "books", "Books")
+    add_collection(db, "films", "Films")
+
+    response, executed, _ = await run_scoped_tool_call(
+        db,
+        monkeypatch,
+        message="Compare this with the Films collection",
+        arguments='{"collection_name": "Films", "query_text": "dune"}',
+    )
+
+    assert executed == [
+        ("query_collection", {"collection_name": "Films", "query_text": "dune"})
+    ]
+    assert not any("Scoped" in warning for warning in response.warnings)
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_emits_tool_events_before_answer(db, monkeypatch):
+    make_profile(db)
+    add_collection(db, "books", "Books")
+
+    calls = []
+
+    async def fake_chat(profile, api_key, messages, tools):
+        calls.append(messages)
+        if len(calls) == 1:
+            return tool_call_response(
+                arguments='{"query_text": "dune"}'
+            )
+        return final_response()
+
+    async def fake_list_tools():
+        return [{"type": "function", "function": {"name": "query_collection"}}]
+
+    async def fake_execute(name, arguments):
+        return {"ok": True, "content": '{"results": []}', "error": None}
+
+    monkeypatch.setattr(llm_client, "chat_completion", fake_chat)
+    monkeypatch.setattr(tool_bridge, "list_openai_tools", fake_list_tools)
+    monkeypatch.setattr(tool_bridge, "execute_tool", fake_execute)
+
+    events = [
+        event
+        async for event in service.run_chat_stream(
+            db,
+            AgentChatRequest(
+                message="Find Dune", collection_id="books", collection_name="Books"
+            ),
+        )
+    ]
+
+    types = [event.type for event in events]
+    assert types[0] == "start"
+    assert types.index("tool_call") < types.index("tool_result")
+    assert types.index("tool_result") < types.index("answer")
+    assert types[-1] == "done"
+
+    tool_call = next(event for event in events if event.type == "tool_call")
+    assert tool_call.name == "query_collection"
+    assert tool_call.status == "running"
+    assert tool_call.arguments["collection_name"] == "Books"
+
+    answer = next(event for event in events if event.type == "answer")
+    assert answer.message == "Final answer"
+
+
+@pytest.mark.asyncio
+async def test_chat_stream_reports_configuration_errors(db):
+    events = [
+        event
+        async for event in service.run_chat_stream(
+            db, AgentChatRequest(message="hello")
+        )
+    ]
+
+    assert events[0].type == "error"
+    assert "Settings" in (events[0].message or "")
+    assert events[-1].type == "done"
+
+
 @pytest.mark.asyncio
 async def test_agent_loop_respects_configured_tool_rounds(db, monkeypatch):
     make_profile(db)

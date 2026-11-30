@@ -6,7 +6,11 @@ import pytest
 import app.database as database
 from app.internal.agent import llm_client, service
 from app.routers import agent
-from app.schemas.agent import AgentChatResponse, AgentUsage
+from app.schemas.agent import (
+    AgentChatResponse,
+    AgentStreamEvent,
+    AgentUsage,
+)
 
 
 @pytest.fixture
@@ -92,6 +96,47 @@ def test_chat_rejects_blank_message(client):
     response = client.post("/agent/chat", json={"message": "   "})
 
     assert response.status_code == 422
+
+
+def test_chat_stream_relays_events(client, monkeypatch):
+    create_profile(client)
+
+    async def fake_stream(db, request):
+        yield AgentStreamEvent(type="start", model="mock-model")
+        yield AgentStreamEvent(
+            type="tool_call",
+            id="call-1",
+            name="query_collection",
+            status="running",
+            arguments={"collection_name": "Books"},
+        )
+        yield AgentStreamEvent(type="answer", message="Done")
+        yield AgentStreamEvent(type="done")
+
+    monkeypatch.setattr(service, "run_chat_stream", fake_stream)
+
+    response = client.post("/agent/chat/stream", json={"message": "hello"})
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    assert '"type":"start"' in response.text
+    assert '"type":"tool_call"' in response.text
+    assert '"type":"answer"' in response.text
+    assert '"type":"done"' in response.text
+
+
+def test_chat_stream_never_returns_api_key(client, monkeypatch):
+    create_profile(client)
+
+    async def fake_stream(db, request):
+        yield AgentStreamEvent(type="answer", message="done")
+        yield AgentStreamEvent(type="done")
+
+    monkeypatch.setattr(service, "run_chat_stream", fake_stream)
+
+    response = client.post("/agent/chat/stream", json={"message": "hello"})
+
+    assert "sk-secret-1234" not in response.text
 
 
 def test_chat_never_returns_api_key(client, monkeypatch):

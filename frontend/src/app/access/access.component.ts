@@ -61,7 +61,8 @@ export class AccessComponent implements OnInit {
 
   async createToken(): Promise<void> {
     const dialogRef = this.dialog.open(TokenCreateDialogComponent, {
-      width: '420px',
+      width: '520px',
+      maxWidth: '92vw',
     });
     const name = await firstValueFrom(dialogRef.afterClosed());
     if (!name) {
@@ -71,7 +72,8 @@ export class AccessComponent implements OnInit {
     try {
       const created = await this.auth.createToken(name);
       this.dialog.open(TokenRevealDialogComponent, {
-        width: '560px',
+        width: '640px',
+        maxWidth: '92vw',
         data: { token: created.token },
         disableClose: true,
       });
@@ -85,7 +87,7 @@ export class AccessComponent implements OnInit {
 
   async revokeToken(token: ApiToken): Promise<void> {
     const dialogRef = this.dialog.open(DeleteConfirmationDialogComponent, {
-      data: {
+      width: '440px', maxWidth: '92vw', data: {
         title: 'Revoke token',
         message: `Revoke "${token.name}"? Any client using it will lose access immediately.`,
       },

@@ -7,6 +7,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { FileImportSettings } from '../../client';
 import { MatError } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { TestIds } from '../../testing/test-ids';
 
 
@@ -21,7 +22,8 @@ import { TestIds } from '../../testing/test-ids';
     MatFormField,
     MatInput,
     MatError,
-    MatLabel
+    MatLabel,
+    MatIconModule
   ],
   templateUrl: './file-import-dialog.html',
   styleUrl: './file-import-dialog.scss',

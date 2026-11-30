@@ -1,6 +1,12 @@
-<div class="container-margin">
-  <h1 mat-dialog-title [attr.data-testid]="TestIds.summaryDialogTitle">Summaries for {{ data.collectionName }}</h1>
-  <div mat-dialog-content class="dialog-content">
+<section class="summary-panel">
+  <div class="panel-header">
+    <h2 [attr.data-testid]="TestIds.summaryDialogTitle">Summaries for {{ resolvedCollectionName }}</h2>
+    <button mat-icon-button type="button" aria-label="Close summaries" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+  <div class="dialog-content"
+       [class.is-empty]="!isLoading && !error && summaries.length === 0 && !isAdding && !isEditing">
     <div class="summary-list-container">
       <div class="list-header">
         <span>Summaries</span>
@@ -37,18 +43,18 @@
     <div class="summary-viewer-container">
       @if (isAdding || isEditing) {
         <form [formGroup]="summaryForm" class="summary-form">
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Level</mat-label>
             <mat-select formControlName="type">
-              <mat-option [value]="0">CHUNK</mat-option>
-              <mat-option [value]="1">CHAPTER</mat-option>
-              <mat-option [value]="2">BOOK</mat-option>
+              <mat-option [value]="0">Chunk</mat-option>
+              <mat-option [value]="1">Chapter</mat-option>
+              <mat-option [value]="2">Book</mat-option>
               <mat-option [value]="3">TOC</mat-option>
-              <mat-option [value]="4">WIKI</mat-option>
+              <mat-option [value]="4">Wiki</mat-option>
             </mat-select>
           </mat-form-field>
 
-          <mat-form-field appearance="fill">
+          <mat-form-field appearance="outline">
             <mat-label>Content</mat-label>
             <textarea matInput formControlName="summary" rows="13" placeholder="Summary content" [attr.data-testid]="TestIds.summaryContentPreview"></textarea>
             @if (summaryForm.get('summary')?.hasError('required')) {
@@ -88,7 +94,4 @@
       }
     </div>
   </div>
-  <div mat-dialog-actions align="end">
-    <button mat-button (click)="onClose()">Close</button>
-  </div>
-</div>
+</section>

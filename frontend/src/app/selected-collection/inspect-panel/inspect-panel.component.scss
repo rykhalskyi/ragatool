@@ -1,0 +1,165 @@
+:host {
+  display: block;
+  margin-top: var(--s5);
+  --panel-body-height: clamp(420px, 62vh, 660px);
+}
+
+.inspect-panel {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+.panel-header h2 {
+  margin: 0;
+  font-size: var(--t-h3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-body {
+  height: var(--panel-body-height);
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+mat-tab-group {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The tab body is scrollable by default. Let the chunk/chat viewers own the
+   scrolling so the panel does not show two nested scrollbars. */
+:host ::ng-deep .mat-mdc-tab-group {
+  display: flex;
+  flex-direction: column;
+}
+:host ::ng-deep .mat-mdc-tab-body-wrapper {
+  flex: 1;
+  min-height: 0;
+}
+:host ::ng-deep .mat-mdc-tab-body {
+  height: 100%;
+}
+:host ::ng-deep .mat-mdc-tab-body-content {
+  height: 100%;
+  overflow: hidden;
+}
+
+.tab-content {
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chunk-viewer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  padding: var(--s3);
+  margin-bottom: var(--s4);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chunk-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s2);
+}
+.chunk-navigation .chunk-id {
+  font-family: var(--font-mono);
+  color: var(--muted);
+  font-size: var(--t-label);
+}
+
+.error-message {
+  color: var(--danger);
+}
+
+.query-tab-content {
+  justify-content: space-between;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--s3);
+  margin-bottom: var(--s3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.chat-message {
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.user-message {
+  align-self: flex-end;
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.bot-message {
+  align-self: flex-start;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.query-form {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+}
+
+.query-input-field {
+  flex: 1;
+}
+
+.document-navigation {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.document-navigation span {
+  display: inline-block;
+  vertical-align: middle;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  font-size: var(--t-label);
+}

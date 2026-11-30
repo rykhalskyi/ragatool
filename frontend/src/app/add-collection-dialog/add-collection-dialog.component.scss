@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.dialog {
+  margin: 0;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+}

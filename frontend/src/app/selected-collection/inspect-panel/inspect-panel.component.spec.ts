@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { InspectDialogComponent } from './inspect-dialog.component';
+import { InspectPanelComponent } from './inspect-panel.component';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { CollectionsService } from '../../client';
 import { of } from 'rxjs';
@@ -12,10 +12,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTabsModule } from '@angular/material/tabs';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
-describe('InspectDialogComponent', () => {
-  let component: InspectDialogComponent;
-  let fixture: ComponentFixture<InspectDialogComponent>;
-  let mockMatDialogRef: jasmine.SpyObj<MatDialogRef<InspectDialogComponent>>;
+describe('InspectPanelComponent', () => {
+  let component: InspectPanelComponent;
+  let fixture: ComponentFixture<InspectPanelComponent>;
+  let mockMatDialogRef: jasmine.SpyObj<MatDialogRef<InspectPanelComponent>>;
   let mockCollectionsService: jasmine.SpyObj<CollectionsService>;
 
   const MOCK_COLLECTION_ID = 'test-collection-id';
@@ -27,7 +27,7 @@ describe('InspectDialogComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        InspectDialogComponent, // standalone component
+        InspectPanelComponent, // standalone component
         CommonModule,
         ReactiveFormsModule,
         MatButtonModule,
@@ -51,7 +51,7 @@ describe('InspectDialogComponent', () => {
       chunks: MOCK_CHUNKS,
       more_chunks: false
     }));
-    fixture = TestBed.createComponent(InspectDialogComponent);
+    fixture = TestBed.createComponent(InspectPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -60,9 +60,10 @@ describe('InspectDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should close the dialog on cancel', () => {
+  it('should emit closed on cancel', () => {
+    spyOn(component.closed, 'emit');
     component.onCancel();
-    expect(mockMatDialogRef.close).toHaveBeenCalled();
+    expect(component.closed.emit).toHaveBeenCalled();
   });
 
   it('should load initial chunks on ngOnInit', async () => {
@@ -94,7 +95,7 @@ describe('InspectDialogComponent', () => {
       Promise.resolve({ chunks: ['initial chunk'], more_chunks: true }),
       Promise.resolve({ chunks: ['next chunk'], more_chunks: false })
     );
-    fixture = TestBed.createComponent(InspectDialogComponent);
+    fixture = TestBed.createComponent(InspectPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 

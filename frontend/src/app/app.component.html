@@ -1,17 +1,22 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
 @if (!isAuthPage()) {
   <app-topbar></app-topbar>
 }
-<main class="content" [class.auth-layout]="isAuthPage()">
+
+<main id="main" class="content" [class.auth-layout]="isAuthPage()">
   <div class="main-container">
     @if (!isAuthPage()) {
       <app-collections-list class="topic-list"></app-collections-list>
-      <div class="vertical-divider" (mousedown)="startDragging($event)"></div>
+      <div class="vertical-divider" role="separator" aria-orientation="vertical" aria-label="Resize the collections list"
+           (mousedown)="startDragging($event)"></div>
     }
     <div class="selected-topic">
       <router-outlet></router-outlet>
     </div>
     @if (!isAuthPage() && agentUi.visible()) {
-      <div class="agent-divider" (mousedown)="startAgentResizing($event)"
+      <div class="agent-divider" role="separator" aria-orientation="vertical" aria-label="Resize the agent pane"
+           (mousedown)="startAgentResizing($event)"
            [attr.data-testid]="TestIds.agentResizeHandle"></div>
       <app-agent-pane></app-agent-pane>
     }

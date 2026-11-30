@@ -1,13 +1,17 @@
 <div class="auth-page">
   <mat-card class="auth-card">
-    <img
-      class="mascot"
-      src="assets/login-mouse.png"
-      alt="Ragatool mouse mascot"
-    />
+    <span class="mark-tile auth-mark">
+      <img
+        src="assets/mark-128.png"
+        width="112"
+        height="112"
+        alt=""
+        decoding="async"
+      />
+    </span>
 
-    <h1>Welcome back</h1>
-    <p class="subtitle">Sign in to your Ragatool knowledge base.</p>
+    <h1>Sign in to Ragatool</h1>
+    <p class="subtitle">Your collections, files and tokens stay on this server.</p>
 
     <form (ngSubmit)="submit()" class="auth-form">
       <mat-form-field appearance="outline">

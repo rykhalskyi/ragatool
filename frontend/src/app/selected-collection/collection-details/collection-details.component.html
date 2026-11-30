@@ -1,34 +1,51 @@
-
 @if (collectionDetails) {
-  <div>
-    <p>Collection Details</p>
-    <div class="details">
-      <div>  
-          <p>ID: {{ collectionDetails.id }}</p>
-          
-          @if (collectionDetails.count) {
-            <p [attr.data-testid]="TestIds.chunkCountText">Count: {{ collectionDetails.count }}</p>           
-          }
-          
-          @if (collectionDetails.metadata) {
-             <p>Metadata:</p>
-            
-              @for (item of collectionDetails.metadata | keyvalue; track item.key) {
-                 <p>{{ item.key }}: {{ item.value }}</p>
-              }
-          }
-        
-      </div>
+  <div class="details-block">
+    <dl class="detail-grid">
       <div>
-          <p>Model: {{ collectionDetails.model }}</p>
-          <p>Settings: {{ collectionDetails.settings }}</p>
+        <dt>Embedding model</dt>
+        <dd class="mono">{{ collectionDetails.model || '—' }}</dd>
       </div>
-    </div>
-    @if (filesImported)
-    {
-      <p>2-Step Import: FILES IMPORTED</p>
+
+      @if (collectionDetails.count !== undefined && collectionDetails.count !== null) {
+        <div>
+          <dt>Chunks</dt>
+          <dd class="mono" [attr.data-testid]="TestIds.chunkCountText">{{ collectionDetails.count }}</dd>
+        </div>
+      }
+
+      @if (collectionDetails.settings) {
+        <div class="wide">
+          <dt>Settings</dt>
+          <dd class="mono">{{ collectionDetails.settings }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (collectionDetails.metadata) {
+      <details class="metadata">
+        <summary>Metadata</summary>
+        <dl class="detail-grid">
+          @for (item of collectionDetails.metadata | keyvalue; track item.key) {
+            <div>
+              <dt>{{ item.key }}</dt>
+              <dd class="mono">{{ item.value }}</dd>
+            </div>
+          }
+        </dl>
+      </details>
     }
-    <button mat-raised-button color="accent" (click)="openInspectDialog()" [disabled]="!canInspect()" [attr.data-testid]="TestIds.inspectButton">Inspect</button>
-    <button mat-raised-button color="accent" (click)="openSummaryDialog()" [disabled]="!canInspect()" [attr.data-testid]="TestIds.summaryButton" class="metadata-item">Summary</button>
+
+    <div class="details-actions">
+      <button mat-stroked-button (click)="openInspectPanel()" [disabled]="!canInspect()"
+              [attr.data-testid]="TestIds.inspectButton">
+        <mat-icon>search</mat-icon>
+        Inspect chunks
+      </button>
+      <button mat-stroked-button (click)="openSummaryDialog()" [disabled]="!canInspect()"
+              [attr.data-testid]="TestIds.summaryButton">
+        <mat-icon>summarize</mat-icon>
+        Edit summaries
+      </button>
+    </div>
   </div>
 }

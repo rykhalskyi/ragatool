@@ -1,17 +1,15 @@
-import { Component, Input, OnChanges, signal, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, signal, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CollectionDetails } from '../../client/models/CollectionDetails';
 import { MatListModule } from '@angular/material/list';
-import { MatDialog } from '@angular/material/dialog'; // Import MatDialog
+import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { InspectDialogComponent } from '../inspect-dialog/inspect-dialog.component'; // Import InspectDialogComponent
-import { SummaryDialogComponent } from '../summary-dialog/summary-dialog.component';
 import { TestIds } from '../../testing/test-ids';
 
 @Component({
   selector: 'app-collection-details',
   standalone: true,
-  imports: [CommonModule, MatListModule, MatButtonModule],
+  imports: [CommonModule, MatListModule, MatIconModule, MatButtonModule],
   templateUrl: './collection-details.component.html',
   styleUrls: ['./collection-details.component.scss']
 })
@@ -19,39 +17,24 @@ export class CollectionDetailsComponent implements OnChanges{
   protected readonly TestIds = TestIds;
   @Input() collectionDetails: CollectionDetails | null = null;
   @Input() filesImported: boolean = false;
+  @Output() inspectRequested = new EventEmitter<void>();
+  @Output() summaryRequested = new EventEmitter<void>();
 
   protected canInspect = signal<boolean>(false);
-  constructor(public dialog: MatDialog) {} // Inject MatDialog
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.collectionDetails?.count)
-    {
-      this.canInspect.set(this.collectionDetails?.count > 0);
-    }
-    else{
-      this.canInspect.set(false);
-    }
-    console.log('can inspect', this.collectionDetails?.count, this.canInspect);
+    const count = Number(this.collectionDetails?.count ?? 0);
+    this.canInspect.set(!!this.collectionDetails?.id && count > 0);
   }
 
-  openInspectDialog(): void {
-    if (this.collectionDetails) {
-      this.dialog.open(InspectDialogComponent, {
-        width: '800px', // Adjust width as needed
-        data: { collectionId: this.collectionDetails.id }
-      });
+  openInspectPanel(): void {
+    if (this.canInspect()) {
+      this.inspectRequested.emit();
     }
   }
 
   openSummaryDialog(): void {
-    if (this.collectionDetails) {
-      this.dialog.open(SummaryDialogComponent, {
-        width: '1000px',
-        height: '750px',
-        data: { 
-          collectionId: this.collectionDetails.id,
-          collectionName: this.collectionDetails.name 
-        }
-      });
+    if (this.canInspect()) {
+      this.summaryRequested.emit();
     }
   }
 }

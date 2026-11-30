@@ -7,13 +7,13 @@
     <p class="form-error">{{ error }}</p>
   }
 
-  <mat-form-field appearance="fill">
+  <mat-form-field appearance="outline">
     <mat-label>Profile name</mat-label>
     <input matInput [(ngModel)]="name" placeholder="DeepSeek"
            [attr.data-testid]="TestIds.llmProfileNameInput" [disabled]="submitting">
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field appearance="outline">
     <mat-label>Provider</mat-label>
     <mat-select [(ngModel)]="provider" (ngModelChange)="onProviderChange($event)"
                 [attr.data-testid]="TestIds.llmProfileProviderSelect" [disabled]="submitting">
@@ -23,20 +23,20 @@
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field appearance="outline">
     <mat-label>Base URL</mat-label>
     <input matInput [(ngModel)]="baseUrl" placeholder="https://api.example.com/v1"
            [attr.data-testid]="TestIds.llmProfileBaseUrlInput" [disabled]="submitting">
     <mat-hint>OpenAI-compatible base URL. The app appends /chat/completions.</mat-hint>
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field appearance="outline">
     <mat-label>Model</mat-label>
     <input matInput [(ngModel)]="model" placeholder="deepseek-chat"
            [attr.data-testid]="TestIds.llmProfileModelInput" [disabled]="submitting">
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
+  <mat-form-field appearance="outline">
     <mat-label>API key</mat-label>
     <input matInput type="password" [(ngModel)]="apiKey"
            [placeholder]="data.profile?.api_key_masked ?? 'Paste your API key'"
@@ -52,24 +52,24 @@
 
   @if (showAdvanced) {
     <div class="advanced-grid">
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="outline">
         <mat-label>Temperature</mat-label>
         <input matInput type="number" min="0" max="2" step="0.1" [(ngModel)]="temperature"
                [disabled]="submitting">
       </mat-form-field>
 
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="outline">
         <mat-label>Max tokens</mat-label>
         <input matInput type="number" min="1" [(ngModel)]="maxTokens" [disabled]="submitting">
       </mat-form-field>
 
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="outline">
         <mat-label>Connect timeout (s)</mat-label>
         <input matInput type="number" min="1" max="300" [(ngModel)]="connectTimeoutSeconds"
                [disabled]="submitting">
       </mat-form-field>
 
-      <mat-form-field appearance="fill">
+      <mat-form-field appearance="outline">
         <mat-label>Read timeout (s)</mat-label>
         <input matInput type="number" min="1" max="600" [(ngModel)]="readTimeoutSeconds"
                [disabled]="submitting">

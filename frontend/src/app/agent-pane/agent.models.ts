@@ -26,16 +26,31 @@ export interface AgentChatHistoryMessage {
 export interface AgentChatRequest {
   message: string;
   history: AgentChatHistoryMessage[];
+  collection_id: string | null;
   collection_name: string | null;
 }
 
-export type AgentMessageRole = 'user' | 'assistant' | 'warning' | 'error';
+export interface AgentStreamEvent {
+  type: 'start' | 'tool_call' | 'tool_result' | 'answer' | 'done' | 'error';
+  id?: string;
+  name?: string;
+  arguments?: unknown;
+  status?: string;
+  result_preview?: string;
+  message?: string;
+  model?: string;
+  usage?: AgentChatResponse['usage'];
+  warnings?: string[];
+}
+
+export type AgentMessageRole = 'user' | 'assistant' | 'tool' | 'warning' | 'error';
 
 export interface AgentMessage {
   id: string;
   role: AgentMessageRole;
   content: string;
   createdAt: number;
+  toolCall?: AgentToolCall;
   toolCalls?: AgentToolCall[];
   warnings?: string[];
 }

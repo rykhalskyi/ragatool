@@ -1,30 +1,37 @@
-<div>
+<section class="card logs-card">
+  <header class="logs-head">
+    <h2>Activity</h2>
+    <span class="logs-count muted">
+      {{ logs.length }} {{ logs.length === 1 ? 'entry' : 'entries' }}
+    </span>
+  </header>
 
-    <h2>Logs</h2>
-    <div class="log-container">
-     
-        @for (log of logs; track log.id) {
-            @if (isCrawlReport(log)) {
-              <details class="log-item log-group" [attr.data-testid]="TestIds.logItem">
-                <summary>
-                  <strong>></strong> {{ log.timestamp }} {{ log.topic }} {{ crawlReportSummary(log) }}
-                </summary>
-                <pre class="log-group-body">{{ crawlReportBody(log) }}</pre>
-              </details>
-            } @else {
-              <div class="log-item" [attr.data-testid]="TestIds.logItem">
-                <p><strong>></strong> {{ log.timestamp }} {{ log.topic }} {{ log.message }}</p>
-              </div>
-            }
-        }
-       
-        @if (logs.length === 0)
-        {
-          <mat-list-item>
-            <p>No logs to display.</p>
-          </mat-list-item>
-        }
-     
-    </div>
+  <div class="log-container">
+    @for (log of logs; track log.id) {
+      @if (isCrawlReport(log)) {
+        <details class="log-item log-group" [attr.data-testid]="TestIds.logItem">
+          <summary title="Click to expand the crawl report">
+            <mat-icon class="log-chevron">expand_more</mat-icon>
+            <span class="log-time mono">{{ log.timestamp }}</span>
+            <span class="log-topic">{{ log.topic }}</span>
+            <span class="log-message">{{ crawlReportSummary(log) }}</span>
+          </summary>
+          <pre class="log-group-body">{{ crawlReportBody(log) }}</pre>
+        </details>
+      } @else {
+        <div class="log-item" [attr.data-testid]="TestIds.logItem">
+          <span class="log-time mono">{{ log.timestamp }}</span>
+          <span class="log-topic">{{ log.topic }}</span>
+          <span class="log-message">{{ log.message }}</span>
+        </div>
+      }
+    }
 
-</div>
+    @if (logs.length === 0) {
+      <div class="empty-state log-empty">
+        <p>No activity yet.</p>
+        <p class="muted">Imports, summaries and errors will appear here.</p>
+      </div>
+    }
+  </div>
+</section>

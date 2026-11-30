@@ -75,8 +75,8 @@ test('Add Lord of the Rings collection and import file', async ({ page }) => {
     // click 'Import'
     await page.getByTestId(TestIds.importButton).click();
 
-    // popup shown 'Import File to Lord of the Rings'
-    await expect(page.getByText('Import File to Lord of the Rings')).toBeVisible();
+    // popup shown 'Import · Lord of the Rings'
+    await expect(page.getByText(/^Import.*Lord of the Rings$/)).toBeVisible();
 
     // click 'Pickfile'
     const fileChooserPromise = page.waitForEvent('filechooser');
@@ -93,8 +93,8 @@ test('Add Lord of the Rings collection and import file', async ({ page }) => {
     // wait until element 'progress' hidden
     await expect(page.getByTestId(TestIds.importProgress)).not.toBeVisible({ timeout: 60000 });
 
-    // text shown 'Count: 11'
-    await expect(page.getByTestId(TestIds.chunkCountText)).toContainText('Count: 11');
+    // text shown 'Count: 11' (the Chunks label sits beside the count)
+    await expect(page.getByTestId(TestIds.chunkCountText)).toHaveText('11');
 
     const logItemsCount = await page.getByTestId(TestIds.logItem).count();
     await expect(logItemsCount).toBe(1);
@@ -114,7 +114,7 @@ test('Add Lord of the Rings collection and import file', async ({ page }) => {
     const collectionItem = page.getByTestId(`${TestIds.collectionItem}-Lord of the Rings`);
     await collectionItem.click();
     await page.getByTestId(TestIds.importButton).click();
-    await expect(page.getByText('Import File to Lord of the Rings')).toBeVisible();
+    await expect(page.getByText(/^Import.*Lord of the Rings$/)).toBeVisible();
 
     const fileChooserPromise = page.waitForEvent('filechooser');
     await page.getByTestId(TestIds.pickFileButton).click(); 
@@ -124,7 +124,7 @@ test('Add Lord of the Rings collection and import file', async ({ page }) => {
 
     await expect(page.getByTestId(TestIds.importProgress)).toBeVisible();
     await expect(page.getByTestId(TestIds.importProgress)).not.toBeVisible({ timeout: 60000 });
-    await expect(page.getByTestId(TestIds.chunkCountText)).toContainText('Count: 22');
+    await expect(page.getByTestId(TestIds.chunkCountText)).toHaveText('22');
     
     const logItemsCount = await page.getByTestId(TestIds.logItem).count();
     await expect(logItemsCount).toBe(2);
