@@ -166,6 +166,7 @@ export class AgentService {
           content: 'Request cancelled.',
           createdAt: Date.now(),
         });
+        this.finalizeRunningToolCalls(chatId, 'cancelled');
       } else {
         this.appendMessage(chatId, {
           id: newId(),
@@ -173,6 +174,7 @@ export class AgentService {
           content: this.errorMessage(error),
           createdAt: Date.now(),
         });
+        this.finalizeRunningToolCalls(chatId, 'error');
       }
     } finally {
       if (this.abortController === controller) {
@@ -272,6 +274,10 @@ export class AgentService {
           content: event.message?.trim() || 'The agent request failed.',
           createdAt: Date.now(),
         });
+        this.finalizeRunningToolCalls(chatId, 'error');
+        break;
+      case 'done':
+        this.finalizeRunningToolCalls(chatId, 'error');
         break;
       default:
         break;
@@ -328,6 +334,44 @@ export class AgentService {
       })
     );
     this.persistChats();
+  }
+
+  /**
+   * Mark any tool call that never received a result as finished, so a cancelled
+   * or failed stream cannot leave a "running" badge stuck in the transcript
+   * (and in local storage across reloads).
+   */
+  private finalizeRunningToolCalls(chatId: string, status: string): void {
+    let changedAny = false;
+    this._chats.update((chats) =>
+      chats.map((chat) => {
+        if (chat.id !== chatId) {
+          return chat;
+        }
+        let changed = false;
+        const messages = chat.messages.map((message) => {
+          if (message.role !== 'tool' || message.toolCall?.status !== 'running') {
+            return message;
+          }
+          changed = true;
+          return {
+            ...message,
+            toolCall: {
+              ...message.toolCall,
+              status,
+            },
+          };
+        });
+        if (!changed) {
+          return chat;
+        }
+        changedAny = true;
+        return { ...chat, updatedAt: Date.now(), messages };
+      })
+    );
+    if (changedAny) {
+      this.persistChats();
+    }
   }
 
   private isAbortError(error: unknown): boolean {

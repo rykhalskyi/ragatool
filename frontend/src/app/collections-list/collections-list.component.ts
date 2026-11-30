@@ -76,6 +76,15 @@ export class CollectionsListComponent implements OnInit, OnDestroy {
   }
 
   isActive(collectionId: string): boolean {
-    return this.router.url === '/collection/' + collectionId;
+    // Compare route segments rather than the raw URL so query strings,
+    // fragments and matrix params do not break the highlight.
+    const segments =
+      this.router.parseUrl(this.router.url).root.children['primary']?.segments ??
+      [];
+    return (
+      segments.length === 2 &&
+      segments[0].path === 'collection' &&
+      segments[1].path === collectionId
+    );
   }
 }
